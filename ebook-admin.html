@@ -2,496 +2,468 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Concept Gate Nepal - Premium eBook Reader</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concept Gate Nepal - Admin Control Center</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.css" rel="stylesheet">
     <style>
-        body {
-            -webkit-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            -webkit-touch-callout: none;
-            background-color: #f1f5f9;
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-        }
-        img { pointer-events: none; -webkit-user-drag: none; }
-
-        .watermark-overlay {
-            position: fixed; inset: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 9999;
-            display: none;
-            flex-wrap: wrap;
-            justify-content: space-around; align-content: space-around;
-            opacity: 0.08; transform: rotate(-25deg);
-            font-size: 18px; font-weight: 700; color: #0f172a;
-            font-family: Arial, sans-serif;
-            overflow: hidden;
-        }
-        .watermark-overlay span { padding: 12px 18px; white-space: nowrap; }
-
-        #focus-loss-overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(15, 23, 42, 0.97); z-index: 10000;
-            color: white; flex-direction: column;
-            align-items: center; justify-content: center;
-            text-align: center; padding: 20px; cursor: pointer;
-        }
-
-        #student-gate {
-            position: fixed; inset: 0; z-index: 10001;
-            background: rgba(15, 23, 42, 0.96);
-            display: flex; align-items: center; justify-content: center;
-            padding: 16px;
-        }
-
-        .reading-area { max-width: 920px; margin: 0 auto; background: transparent; min-height: 80vh; }
-
-        .q-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-            margin-bottom: 16px;
-            max-width: 100%;
-        }
-
-        /* QUESTION BOX + ZOOM */
-        .question-box {
-            border: 1px solid #dbeafe;
-            background: #f8fafc;
-            border-radius: 12px;
-            overflow: hidden;
-            max-width: 100%;
-        }
-
-        .question-header {
-            padding: 10px 14px;
-            background: #eff6ff;
-            border-bottom: 1px solid #dbeafe;
-            font-size: 0.82rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #1d4ed8;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .question-viewport {
-            width: 100%;
-            max-height: 72vh;
-            overflow-y: auto;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            padding: 14px;
-            touch-action: pan-x pan-y;
-            position: relative;
-        }
-
-        .question-content {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 1rem;
-            line-height: 1.65;
-            color: #0f172a;
-            word-break: normal !important;
-            overflow-wrap: break-word !important;
-            hyphens: none;
-            transform-origin: top left;
-            will-change: transform;
-        }
-
-        /* ANSWER BOX WITH ZOOM */
-        .answer-box {
-            background-color: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            border-left: 5px solid #10b981;
-            border-radius: 0 12px 12px 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #064e3b;
-            line-height: 1.65;
-            max-width: 100%;
-            overflow: hidden;
-        }
-
-        .answer-header {
-            padding: 10px 14px;
-            background: #dcfce7;
-            border-bottom: 1px solid #bbf7d0;
-            font-size: 0.82rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #047857;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .answer-zoom-controls {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            text-transform: none;
-            letter-spacing: 0;
-        }
-
-        .zoom-btn {
-            background: #ffffff;
-            border: 1px solid #86efac;
-            color: #065f46;
-            font-weight: 800;
-            font-size: 12px;
-            padding: 4px 9px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.15s;
-            line-height: 1.2;
-        }
-        .zoom-btn:hover { background: #bbf7d0; }
-        .zoom-btn:active { transform: scale(0.95); }
-
-        .question-header .zoom-btn {
-            border-color: #93c5fd;
-            color: #1e40af;
-        }
-        .question-header .zoom-btn:hover { background: #dbeafe; }
-
-        .zoom-label {
-            background: #065f46;
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 11px;
-            padding: 4px 8px;
-            border-radius: 6px;
-            min-width: 48px;
-            text-align: center;
-        }
-        .question-header .zoom-label {
-            background: #1e40af;
-        }
-
-        .answer-viewport {
-            width: 100%;
-            max-height: 72vh;
-            overflow-y: auto;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            padding: 14px;
-            touch-action: pan-x pan-y;
-            position: relative;
-        }
-
-        .zoom-holder {
-            position: relative;
-            width: 100%;
-            height: auto;
-            overflow: visible;
-        }
-
-        .answer-zoom-stage {
-            transform-origin: top left;
-            will-change: transform;
-            width: 100%;
-            word-break: normal !important;
-            overflow-wrap: break-word !important;
-            hyphens: none;
-        }
-
-        .answer-viewport::-webkit-scrollbar,
-        .question-viewport::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        .answer-viewport::-webkit-scrollbar-thumb,
-        .question-viewport::-webkit-scrollbar-thumb {
-            background: #94a3b8;
-            border-radius: 8px;
-        }
-
-        .question-content img, .answer-box img {
-            max-width: 100%; height: auto; border-radius: 8px;
-            margin: 12px 0; display: block; border: 1px solid #cbd5e1;
-        }
-
-        .question-content table,
-        .answer-box table {
-            display: table !important;
-            width: auto !important;
-            min-width: 480px;
-            max-width: none;
-            border-collapse: collapse !important;
-            table-layout: auto !important;
-            background: #fff !important;
-            font-size: 0.93rem;
-            margin: 10px 0;
-        }
-        .question-content tbody, .answer-box tbody { display: table-row-group !important; }
-        .question-content tr, .answer-box tr { display: table-row !important; }
-        .question-content td, .question-content th,
-        .answer-box td, .answer-box th {
-            display: table-cell !important;
-            border: 1px solid #cbd5e1 !important;
-            padding: 10px 12px !important;
-            text-align: left !important;
-            vertical-align: top !important;
-            min-width: 110px !important;
-            color: #0f172a !important;
-            white-space: normal !important;
-            word-break: normal !important;
-            overflow-wrap: break-word !important;
-        }
-        .question-content th, .answer-box th {
-            background-color: #f1f5f9 !important; font-weight: 700 !important;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; }
+        .admin-hero-bg { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%); position: relative; overflow: hidden; }
+        .admin-hero-bg::before { content: ''; position: absolute; top: -40%; right: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(250,204,21,0.22) 0%, transparent 70%); border-radius: 50%; }
+        .se-wrapper-inner { min-height: 220px !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 16px; }
+        .se-wrapper-inner table { display: table !important; width: 100% !important; border-collapse: collapse !important; table-layout: auto !important; margin: 10px 0 !important; background: #fff !important; }
+        .se-wrapper-inner tbody { display: table-row-group !important; }
+        .se-wrapper-inner tr { display: table-row !important; }
+        .se-wrapper-inner td, .se-wrapper-inner th { display: table-cell !important; border: 1px solid #1e293b !important; padding: 8px 10px !important; min-width: 75px !important; vertical-align: top !important; font-size: 15px !important; }
+        .se-wrapper-inner img { max-width: 100%; height: auto; }
+        #editor-error { display: none; }
+        .grid-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; font-size: 13px; background: #fff; }
+        .upload-toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 12px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.35); display: none; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.15); }
+        .upload-toast.show { display: flex; }
     </style>
 </head>
-<body class="bg-slate-100">
+<body class="text-slate-800 antialiased">
 
-    <div class="watermark-overlay" id="watermark"></div>
-
-    <div id="focus-loss-overlay">
-        <i class="fa-solid fa-eye-slash text-6xl mb-4 text-red-500"></i>
-        <h1 class="text-3xl font-bold mb-2 font-sans">Screen Hidden for Security</h1>
-        <p class="text-gray-400 font-sans">Tap anywhere to continue reading.</p>
+    <div id="uploadToast" class="upload-toast">
+        <i class="fa-solid fa-spinner fa-spin text-blue-400"></i>
+        <span id="uploadToastText">Uploading images...</span>
     </div>
 
-    <!-- STUDENT LOGIN GATE -->
-    <div id="student-gate">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 font-sans">
-            <div class="text-center mb-5">
-                <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-3">
-                    <i class="fa-solid fa-user-shield"></i>
-                </div>
-                <span class="text-xs font-black uppercase tracking-wider text-blue-600">Concept Gate Nepal</span>
-                <h2 class="text-2xl font-black text-slate-900 mt-1">Student Login</h2>
-                <p class="text-slate-500 text-sm mt-1">Enter your <strong>paid email</strong> and password to unlock your class. Your email will be watermarked on every page.</p>
+    <!-- ADMIN LOGIN GATE -->
+    <div id="adminLoginGate" class="fixed inset-0 z-[200] admin-hero-bg flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative z-10 border border-white/20">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center font-black text-2xl mx-auto mb-3 shadow-lg">CG</div>
+                <span class="text-xs font-black uppercase tracking-widest text-blue-600">Concept Gate Nepal</span>
+                <h1 class="text-2xl font-black text-slate-900 mt-1">Admin Control Center</h1>
+                <p class="text-slate-500 text-xs mt-1">Restricted area — Admin login required</p>
             </div>
-
-            <form id="studentLoginForm" class="space-y-4">
+            <p id="adminLoginError" class="hidden mb-4 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg p-3 text-center"></p>
+            <form id="adminLoginForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-                    <input type="text" id="studentNameInput" required placeholder="e.g. Sita Sharma"
-                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Admin Username</label>
+                    <input type="text" id="adminUsernameInput" required placeholder="Enter admin username" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Paid Student Email</label>
-                    <input type="email" id="studentEmailInput" required placeholder="student@example.com"
-                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Admin Password</label>
+                    <div class="relative">
+                        <input type="password" id="adminPasswordInput" required placeholder="Enter admin password" class="w-full border border-slate-300 rounded-xl px-4 pr-10 py-3 text-sm focus:outline-none focus:border-blue-500">
+                        <button type="button" onclick="toggleAdminPassVisibility()" class="absolute right-3 top-3 text-slate-400 hover:text-blue-600">
+                            <i id="adminPassEyeIcon" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="studentPasswordInput" required placeholder="Enter password"
-                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500">
-                    <p class="text-[11px] text-slate-400 mt-1">Use your registered password, or <strong>123456</strong> if activated directly by admin.</p>
-                </div>
-
-                <p id="loginErrorMsg" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-3"></p>
-
-                <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-3 rounded-lg transition shadow-md">
-                    <i class="fa-solid fa-right-to-bracket mr-2"></i> Login & Open eBook
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-3.5 rounded-xl transition shadow-lg">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Unlock Admin Panel
                 </button>
             </form>
+            <div class="mt-5 text-center">
+                <a href="index.html" class="text-xs font-bold text-slate-400 hover:text-blue-600">← Back to Website</a>
+            </div>
         </div>
     </div>
 
-    <!-- Top Navigation -->
-    <nav class="bg-white border-b border-slate-200 fixed w-full top-0 z-50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between font-sans">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm">CG</div>
-                <div class="hidden sm:block">
-                    <span class="font-black text-slate-800 leading-none block">Concept Gate Nepal</span>
-                    <span class="text-[10px] font-bold text-blue-600 uppercase">Premium eBook Portal</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <span id="accessBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 hidden md:inline-flex items-center">
-                    <i class="fa-solid fa-circle-check mr-1"></i> <span id="accessBadgeText">Premium Unlocked</span>
-                </span>
-                <div class="text-right">
-                    <div id="navStudentName" class="text-xs font-bold text-slate-800 leading-tight">Student</div>
-                    <div id="navStudentEmail" class="text-[11px] text-blue-600 font-semibold leading-tight">student@example.com</div>
-                </div>
-                <button onclick="switchStudent()" title="Switch Student" class="text-slate-400 hover:text-blue-600 px-2">
-                    <i class="fa-solid fa-user-pen"></i>
-                </button>
-                <a href="index.html" class="text-slate-400 hover:text-red-500 px-1"><i class="fa-solid fa-right-from-bracket"></i></a>
-            </div>
-        </div>
-    </nav>
-
-    <div class="pt-24 pb-20 px-4 max-w-7xl mx-auto">
-
-        <!-- VIEW 1: CLASS SELECTION -->
-        <div id="view-classes">
-            <div class="text-center mb-10">
-                <h1 class="text-3xl font-black text-slate-900 font-sans mb-2">Welcome to Concept Gate Nepal</h1>
-                <p class="text-slate-500 font-sans max-w-2xl mx-auto">Select your unlocked class below to access complete syllabus notes and year-wise Old is Gold solutions.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Class 10 -->
-                <div id="card-class10" onclick="openClass('class10', 'Class 10 (SEE)')" class="relative bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all duration-200 group text-center">
-                    <div id="lock-class10" class="hidden absolute top-4 right-4 bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                        <i class="fa-solid fa-lock mr-1"></i> Locked
-                    </div>
-                    <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center text-3xl mb-6 mx-auto group-hover:scale-110 transition-transform shadow-lg"><i class="fa-solid fa-child"></i></div>
-                    <h3 class="font-black text-2xl text-slate-900 font-sans mb-2">Class 10</h3>
-                    <p class="font-bold text-blue-600 font-sans text-sm mb-4">SEE Preparation</p>
-                    <p class="text-sm text-slate-500 font-sans">Complete notes, solutions, and past papers for all SEE subjects.</p>
-                </div>
-
-                <!-- Class 11 & 12 -->
-                <div id="card-class11_12" onclick="openClass('class11_12', 'Class 11 & 12')" class="relative bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:border-emerald-500 hover:shadow-md cursor-pointer transition-all duration-200 group text-center">
-                    <div id="lock-class11_12" class="hidden absolute top-4 right-4 bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                        <i class="fa-solid fa-lock mr-1"></i> Locked
-                    </div>
-                    <div class="w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-full flex items-center justify-center text-3xl mb-6 mx-auto group-hover:scale-110 transition-transform shadow-lg"><i class="fa-solid fa-user-graduate"></i></div>
-                    <h3 class="font-black text-2xl text-slate-900 font-sans mb-2">Class 11 & 12</h3>
-                    <p class="font-bold text-emerald-600 font-sans text-sm mb-4">Science & Management</p>
-                    <p class="text-sm text-slate-500 font-sans">Comprehensive guides for Physics, Chemistry, Accounts, and more.</p>
-                </div>
-
-                <!-- BBS 1st Year -->
-                <div id="card-bbs1" onclick="openClass('bbs1', 'BBS 1st Year')" class="relative bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:border-amber-500 hover:shadow-md cursor-pointer transition-all duration-200 group text-center">
-                    <div id="lock-bbs1" class="hidden absolute top-4 right-4 bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                        <i class="fa-solid fa-lock mr-1"></i> Locked
-                    </div>
-                    <div class="w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-full flex items-center justify-center text-3xl mb-6 mx-auto group-hover:scale-110 transition-transform shadow-lg"><i class="fa-solid fa-building-columns"></i></div>
-                    <h3 class="font-black text-2xl text-slate-900 font-sans mb-2">BBS 1st Year</h3>
-                    <p class="font-bold text-amber-600 font-sans text-sm mb-4">Tribhuvan University</p>
-                    <p class="text-sm text-slate-500 font-sans">Old is Gold solutions for MGT 201, 202, 203, 211, and 213.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- VIEW 2: SUBJECT SELECTION -->
-        <div id="view-subjects" class="hidden">
-            <div class="mb-6">
-                <button onclick="backToClasses()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2 px-4 rounded-lg font-sans flex items-center gap-2 transition">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Classes
-                </button>
-            </div>
-
-            <div class="text-center mb-10">
-                <h1 id="subjectViewTitle" class="text-3xl font-black text-slate-900 font-sans mb-2">Class Name</h1>
-                <p class="text-slate-500 font-sans">Select a subject to view the year-wise solutions.</p>
-            </div>
-
-            <div id="subjectGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        </div>
-
-        <!-- VIEW 3: YEAR SELECTION (ALL MANAGED YEARS + ANY WITH QUESTIONS, NO Qs BADGES) -->
-        <div id="view-years" class="hidden">
-            <div class="mb-6">
-                <button onclick="backToSubjects()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2 px-4 rounded-lg font-sans flex items-center gap-2 transition">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Subjects
-                </button>
-            </div>
-
-            <div class="text-center mb-10">
-                <h1 id="yearViewTitle" class="text-3xl font-black text-slate-900 font-sans mb-2">Subject Name</h1>
-                <p class="text-slate-500 font-sans">Select a year to view the Old is Gold Questions & Solutions.</p>
-            </div>
-
-            <div id="dynamicYearGrid" class="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-5xl mx-auto">
-                <div class="col-span-full text-center py-8 text-slate-500 font-sans">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i>
-                    <p>Loading years...</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- VIEW 4: READING AREA (Q&A) -->
-        <div id="view-content" class="hidden">
-            <div class="mb-6 flex items-center justify-between flex-wrap gap-3 font-sans">
-                <button onclick="backToYears()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Years
-                </button>
-                <div class="text-xs sm:text-sm font-bold text-slate-500">
-                    <span id="breadcrumbClass">Class</span>
-                    <i class="fa-solid fa-chevron-right mx-1 text-[10px]"></i>
-                    <span id="breadcrumbSubject">Subject</span>
-                    <i class="fa-solid fa-chevron-right mx-1 text-[10px]"></i>
-                    <span id="breadcrumbYear" class="text-blue-600">Year</span>
-                </div>
-            </div>
-
-            <div class="reading-area">
-                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 mb-6 text-center">
-                    <h1 id="contentTitle" class="text-2xl sm:text-3xl font-black text-blue-950 font-sans">Questions & Solutions</h1>
-                    <p id="questionCountText" class="text-sm text-slate-500 mt-1 font-sans">0 Questions</p>
-
-                    <div class="flex justify-center gap-3 mt-4 font-sans flex-wrap">
-                        <button type="button" onclick="toggleAllAnswers(true)" class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-2 rounded-lg border border-emerald-200">
-                            <i class="fa-solid fa-eye mr-1"></i> Show All Solutions
-                        </button>
-                        <button type="button" onclick="toggleAllAnswers(false)" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg border border-slate-300">
-                            <i class="fa-solid fa-eye-slash mr-1"></i> Hide All Solutions
-                        </button>
+    <!-- ADMIN APP -->
+    <div id="adminApp" class="hidden min-h-screen flex flex-col">
+        <nav class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-md">
+            <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-black text-sm">CG</div>
+                    <div>
+                        <span class="font-black text-base block leading-none">Concept Gate Nepal</span>
+                        <span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider">Admin Control Center</span>
                     </div>
                 </div>
+                <div class="flex items-center gap-2">
+                    <a href="reader.html" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-lg">👁 View eBook</a>
+                    <button type="button" onclick="logoutAdmin()" class="bg-slate-800 hover:bg-red-600 text-slate-200 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700">Logout</button>
+                </div>
+            </div>
+        </nav>
 
-                <div id="dynamicQuestionsContainer" class="space-y-4">
-                    <div class="text-center py-10 text-slate-500 font-sans">
-                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i>
-                        <p>Loading questions from database...</p>
+        <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
+            <!-- Hero -->
+            <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white rounded-2xl p-6 sm:p-8 mb-8 shadow-lg">
+                <span class="text-xs font-black uppercase tracking-widest text-yellow-300">Concept Gate Nepal</span>
+                <h1 class="text-2xl sm:text-3xl font-black mt-1">📚 Content & Access Manager</h1>
+                <p class="text-blue-100 text-sm mt-1">Manage questions, visual tables, images, sources, years, registered students, and paid access.</p>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <a href="#dashboardSection" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-lg">Dashboard</a>
+                    <a href="#addSection" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-lg">Add / Edit Question</a>
+                    <a href="#manageSection" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-lg">Manage Questions</a>
+                    <a href="#registeredSection" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-lg">Registrations</a>
+                    <a href="#paidSection" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-lg">Paid Students</a>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div id="dashboardSection" class="mb-8">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <h2 class="text-xl font-black text-slate-900">📊 Live Overview</h2>
+                    <button type="button" onclick="window.refreshAllAdminData()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow">🔄 Refresh Stats</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+                        <div class="text-xs font-black uppercase text-emerald-600">Paid Students</div>
+                        <div id="statPaidTotal" class="text-3xl font-black text-slate-900 mt-1">--</div>
+                        <div id="statPaidBreakdown" class="text-xs text-slate-500 mt-1">Loading...</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm">
+                        <div class="text-xs font-black uppercase text-blue-600">Registered Users</div>
+                        <div id="statRegisteredTotal" class="text-3xl font-black text-slate-900 mt-1">--</div>
+                        <div class="text-xs text-slate-500 mt-1">Unique emails</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+                        <div class="text-xs font-black uppercase text-amber-600">Unpaid / Pending</div>
+                        <div id="statPendingTotal" class="text-3xl font-black text-slate-900 mt-1">--</div>
+                        <div class="text-xs text-slate-500 mt-1">Not paid yet</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-indigo-200 shadow-sm">
+                        <div class="text-xs font-black uppercase text-indigo-600">Total Questions</div>
+                        <div id="statQuestionsTotal" class="text-3xl font-black text-slate-900 mt-1">--</div>
+                        <div class="text-xs text-slate-500 mt-1">ebook_questions</div>
                     </div>
                 </div>
             </div>
-        </div>
 
+            <!-- Add / Edit Question -->
+            <div id="addSection" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-5 border-b pb-3">
+                    <div>
+                        <h2 id="formCardTitle" class="text-xl font-black text-slate-900">Add New Question</h2>
+                        <p class="text-xs text-slate-500">Use the visual table builder or image buttons for exam-style content.</p>
+                    </div>
+                    <button type="button" id="loadSampleBtn" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-3 py-2 rounded-lg border border-purple-300">🧪 Load Sample Q&A</button>
+                </div>
+
+                <div id="editBanner" class="hidden mb-6 p-4 bg-amber-50 border border-amber-300 rounded-xl flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-amber-900 text-sm font-bold">✏️ <span id="editBannerText">Editing existing question...</span></div>
+                    <button type="button" id="cancelEditBtn" class="bg-white hover:bg-gray-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg">✕ Cancel Edit</button>
+                </div>
+
+                <div id="editor-error" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">Editor failed to initialize. Please refresh.</div>
+
+                <form id="addQuestionForm" novalidate>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2 text-sm">Class</label>
+                            <select id="classLevel" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm bg-white">
+                                <option value="" disabled selected>-- Select Class --</option>
+                                <option value="class10">Class 10 (SEE)</option>
+                                <option value="class11_12">Class 11 & 12</option>
+                                <option value="bbs1">BBS 1st Year</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2 text-sm">Subject</label>
+                            <select id="subject" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm bg-white">
+                                <option value="" disabled selected>-- Select Class First --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-2 gap-1 flex-wrap">
+                                <label class="block text-gray-700 font-bold text-sm">Year</label>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="openYearManager()" class="text-[11px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-lg">⚙ Manage Years</button>
+                                    <button type="button" onclick="openSourcesManager()" class="text-[11px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2 py-0.5 rounded-lg">📚 Manage Sources</button>
+                                </div>
+                            </div>
+                            <select id="year" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm bg-white">
+                                <option value="" disabled selected>-- Select Year --</option>
+                                <option value="2079">2079</option>
+                                <option value="2080">2080</option>
+                                <option value="2081">2081</option>
+                                <option value="2082">2082</option>
+                                <option value="2083">2083</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                            <label class="block text-slate-900 font-black">Question</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="openTableBuilder('question', 3, 3)" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg">▦ Build Table</button>
+                                <button type="button" onclick="triggerImageUpload('question')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg">🖼 Insert Image (Multi)</button>
+                            </div>
+                        </div>
+                        <textarea id="questionEditor"></textarea>
+                    </div>
+
+                    <div class="mb-6 border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                            <label class="block text-slate-900 font-black">Answer / Solution</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="openTableBuilder('answer', 3, 3)" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg">▦ Build Table</button>
+                                <button type="button" onclick="triggerImageUpload('answer')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg">🖼 Insert Image (Multi)</button>
+                            </div>
+                        </div>
+                        <textarea id="answerEditor"></textarea>
+                    </div>
+
+                    <button type="submit" id="saveBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-xl shadow-md">
+                        ➕ Save Question
+                    </button>
+                </form>
+                <p id="statusMsg" class="mt-4 text-center font-bold hidden"></p>
+            </div>
+
+            <!-- Manage Questions -->
+            <div id="manageSection" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                <h2 class="text-xl font-black text-slate-900 mb-1 border-b pb-2">🛠️ Manage, Edit & Delete Questions</h2>
+                <p class="text-sm text-slate-500 mb-4">Select Class, Subject, and Year to load saved questions.</p>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                    <select id="manageClass" class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white">
+                        <option value="" disabled selected>-- Class --</option>
+                        <option value="class10">Class 10 (SEE)</option>
+                        <option value="class11_12">Class 11 & 12</option>
+                        <option value="bbs1">BBS 1st Year</option>
+                    </select>
+                    <select id="manageSubject" class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white">
+                        <option value="" disabled selected>-- Subject --</option>
+                    </select>
+                    <select id="manageYear" class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white">
+                        <option value="" disabled selected>-- Year --</option>
+                        <option value="2079">2079</option>
+                        <option value="2080">2080</option>
+                        <option value="2081">2081</option>
+                        <option value="2082">2082</option>
+                        <option value="2083">2083</option>
+                    </select>
+                    <button type="button" id="loadQuestionsBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg px-4 py-2.5 text-sm shadow">🔄 Load Questions</button>
+                </div>
+                <div id="manageList" class="space-y-3">
+                    <div class="text-sm text-gray-400 italic">No questions loaded yet.</div>
+                </div>
+                <p id="manageStatus" class="mt-4 text-sm font-bold hidden"></p>
+            </div>
+
+            <!-- Registered Students -->
+            <div id="registeredSection" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2 border-b pb-2">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-900">👥 New Registered Students</h2>
+                        <p class="text-xs text-slate-500">All students from ebook_users and paid_students.</p>
+                    </div>
+                    <button type="button" onclick="window.loadRegisteredUsers()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-300">🔄 Refresh List</button>
+                </div>
+                <div id="registeredList" class="space-y-3 mt-4">
+                    <div class="text-sm text-gray-400 italic">Loading registered users...</div>
+                </div>
+                <p id="registeredStatusMsg" class="mt-4 text-sm font-bold hidden"></p>
+            </div>
+
+            <!-- Paid Students -->
+            <div id="paidSection" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mb-12">
+                <h2 class="text-xl font-black text-slate-900 mb-2 border-b pb-2">💳 Paid Students & Access Control</h2>
+                <p class="text-sm text-slate-500 mb-4">After payment of Rs. 250, add the student's email and select their class.</p>
+                <form id="paidStudentForm" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Student Email (Login ID)</label>
+                        <input type="email" id="paidEmail" required placeholder="student@example.com" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Student Name (Optional)</label>
+                        <input type="text" id="paidName" placeholder="Sita Sharma" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Purchased Class Access</label>
+                        <select id="paidClass" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+                            <option value="" disabled selected>-- Select Class --</option>
+                            <option value="bbs1">BBS 1st Year Only</option>
+                            <option value="class10">Class 10 (SEE) Only</option>
+                            <option value="class11_12">Class 11 & 12 Only</option>
+                            <option value="all">All Classes (Full Access)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-4 py-2.5 text-sm shadow">✅ Save / Activate</button>
+                    </div>
+                </form>
+                <p id="paidStatusMsg" class="mb-4 text-sm font-bold hidden"></p>
+                <h3 class="text-sm font-bold text-gray-700 mb-2">Active Paid Students (<span id="paidListCount">0</span>)</h3>
+                <div id="paidStudentsList" class="space-y-2">
+                    <div class="text-sm text-gray-400 italic">Loading paid students...</div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs">
+            <p class="font-bold text-slate-200">Concept Gate Nepal — Admin Control Center</p>
+            <p class="mt-1">&copy; 2026 Concept Gate Nepal.</p>
+        </footer>
     </div>
 
-    <!-- APP LOGIC -->
-    <script type="module">
-        import {
-            initializeApp
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import {
-            getFirestore,
-            collection,
-            query,
-            where,
-            getDocs,
-            doc,
-            getDoc,
-            setDoc,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-        import {
-            getAuth,
-            signInWithEmailAndPassword,
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    <!-- TABLE BUILDER MODAL -->
+    <div id="tableBuilderModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[150] p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 my-8">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-lg font-black" id="tableBuilderTitle">Visual Table Builder</h3>
+                <button type="button" onclick="closeTableBuilder()" class="text-gray-400 hover:text-red-600 text-2xl">&times;</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mb-4 bg-gray-50 p-3 rounded-lg border">
+                <span class="text-xs font-bold">Rows:</span><input type="number" id="tbRows" min="1" max="12" value="3" class="w-16 border rounded px-2 py-1 text-sm">
+                <span class="text-xs font-bold">Columns:</span><input type="number" id="tbCols" min="1" max="6" value="3" class="w-16 border rounded px-2 py-1 text-sm">
+                <button type="button" onclick="rebuildVisualGrid()" class="text-xs bg-gray-800 text-white font-bold px-3 py-1.5 rounded">Apply Size</button>
+                <button type="button" onclick="visualAddRow()" class="text-xs bg-green-100 text-green-800 font-bold px-2 py-1.5 rounded">+ Row</button>
+                <button type="button" onclick="visualRemoveRow()" class="text-xs bg-red-100 text-red-800 font-bold px-2 py-1.5 rounded">- Row</button>
+                <button type="button" onclick="visualAddCol()" class="text-xs bg-blue-100 text-blue-800 font-bold px-2 py-1.5 rounded">+ Col</button>
+                <button type="button" onclick="visualRemoveCol()" class="text-xs bg-orange-100 text-orange-800 font-bold px-2 py-1.5 rounded">- Col</button>
+                <button type="button" onclick="clearVisualGrid()" class="text-xs bg-gray-200 text-gray-700 font-bold px-2 py-1.5 rounded ml-auto">Clear</button>
+            </div>
+            <div id="visualGridContainer" class="overflow-x-auto max-h-[50vh] overflow-y-auto border rounded-xl p-3 bg-gray-50 mb-5"></div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeTableBuilder()" class="px-4 py-2 rounded-lg bg-gray-200 font-bold text-sm">Cancel</button>
+                <button type="button" onclick="insertVisualTable()" class="px-5 py-2 rounded-lg bg-indigo-600 text-white font-bold text-sm">✓ Insert Table</button>
+            </div>
+        </div>
+    </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDydTDF5_DOC3BDH6YAbkcNu_NT0qmRcTc",
-            authDomain: "nepplaygaming.firebaseapp.com",
-            projectId: "nepplaygaming",
-            storageBucket: "nepplaygaming.firebasestorage.app",
-            messagingSenderId: "893565645520",
-            appId: "1:893565645520:web:09d4cb4069dae55d6ee4d5"
+    <!-- YEAR MANAGER MODAL -->
+    <div id="yearManagerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[160] p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 my-8">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-black">📅 Manage Years</h3>
+                    <p class="text-xs text-gray-500">Add, rename, reorder, or delete years.</p>
+                </div>
+                <button type="button" onclick="closeYearManager()" class="text-gray-400 hover:text-red-600 text-2xl">&times;</button>
+            </div>
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="newYearInput" placeholder="e.g. 2084" class="flex-1 border rounded-lg px-3 py-2 text-sm">
+                <button type="button" onclick="addNewYear()" class="bg-blue-600 text-white font-bold text-sm px-4 py-2 rounded-lg">+ Add Year</button>
+            </div>
+            <p id="yearManagerMsg" class="hidden mb-3 text-xs font-bold rounded-lg p-2.5 text-center"></p>
+            <div id="yearManagerList" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+            <div class="mt-4 pt-3 border-t flex justify-end">
+                <button type="button" onclick="closeYearManager()" class="px-5 py-2 rounded-lg bg-slate-900 text-white font-bold text-sm">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOURCES MANAGER MODAL -->
+    <div id="sourcesManagerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[165] p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 my-8">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-black">📚 Manage Question Sources</h3>
+                    <p class="text-xs text-gray-500">Add or edit the source names students will see when they click "Sources".</p>
+                </div>
+                <button type="button" onclick="closeSourcesManager()" class="text-gray-400 hover:text-red-600 text-2xl">&times;</button>
+            </div>
+            <div class="flex flex-col gap-2 mb-4">
+                <input type="text" id="newSourceName" placeholder="Source Name (e.g. NEB / CDC Nepal)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <div class="flex gap-2">
+                    <input type="text" id="newSourceNote" placeholder="Short note / description (optional)" class="flex-1 border rounded-lg px-3 py-2 text-sm">
+                    <button type="button" onclick="addNewSource()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm px-4 py-2 rounded-lg">+ Add Source</button>
+                </div>
+            </div>
+            <p id="sourcesManagerMsg" class="hidden mb-3 text-xs font-bold rounded-lg p-2.5 text-center"></p>
+            <div id="sourcesManagerList" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+            <div class="mt-4 pt-3 border-t flex justify-end">
+                <button type="button" onclick="closeSourcesManager()" class="px-5 py-2 rounded-lg bg-slate-900 text-white font-bold text-sm">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="directImageInput" accept="image/*" multiple style="display: none;">
+
+    <!-- GLOBAL SCRIPT -->
+    <script>
+        const ADMIN_USERNAME = "concept";
+        const ADMIN_PASSWORD = "concept@20$";
+
+        window.isAdminAuthenticated = false;
+        window.editors = { question: null, answer: null };
+        window.activeEditorForImage = 'question';
+        window.tableBuilderTarget = 'question';
+        window.__pendingEdit = null;
+        window.CLOUDINARY_CLOUD_NAME = "rjmtpzdx";
+        window.CLOUDINARY_UPLOAD_PRESET = "ebook_unsigned";
+        window.editingQuestionId = null;
+
+        let gridData = [];
+
+        window.ensureYearOptionExists = function(selectEl, yearVal) {
+            if (!selectEl || !yearVal) return;
+            const val = String(yearVal).trim();
+            if (!val) return;
+            if (!Array.from(selectEl.options).some(o => String(o.value) === val)) {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                selectEl.appendChild(opt);
+            }
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
+        window.showUploadToast = function(text, showSpinner = true) {
+            const toast = document.getElementById('uploadToast');
+            const txt = document.getElementById('uploadToastText');
+            if (!toast || !txt) return;
+            if (!text) { toast.classList.remove('show'); return; }
+            txt.textContent = text;
+            const icon = toast.querySelector('i');
+            if (icon) icon.className = showSpinner ? 'fa-solid fa-spinner fa-spin text-blue-400' : 'fa-solid fa-circle-check text-emerald-400';
+            toast.classList.add('show');
+        };
 
-        let currentClassId = '';
-        let currentClassName = '';
-        let currentSubjectId = '';
-        let currentSubjectName = '';
-        let studentAllowedClass = '';
-        let studentName = '';
-        let studentEmail = '';
+        window.toggleAdminPassVisibility = function() {
+            const inp = document.getElementById('adminPasswordInput');
+            const icon = document.getElementById('adminPassEyeIcon');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            icon.className = inp.type === 'password' ? 'fa-solid fa-eye text-sm' : 'fa-solid fa-eye-slash text-sm';
+        };
+
+        window.logoutAdmin = function() {
+            sessionStorage.removeItem('cg_admin_auth');
+            window.isAdminAuthenticated = false;
+            window.location.reload();
+        };
+
+        function unlockAdminUI() {
+            window.isAdminAuthenticated = true;
+            document.getElementById('adminLoginGate').classList.add('hidden');
+            document.getElementById('adminApp').classList.remove('hidden');
+            if (typeof window.startAdminEditors === 'function' && !window.editors.question) window.startAdminEditors();
+            if (typeof window.refreshAllAdminData === 'function') window.refreshAllAdminData();
+        }
+
+        if (sessionStorage.getItem('cg_admin_auth') === 'true') {
+            window.isAdminAuthenticated = true;
+            document.getElementById('adminLoginGate').classList.add('hidden');
+            document.getElementById('adminApp').classList.remove('hidden');
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('adminUsernameInput').value.trim();
+            const p = document.getElementById('adminPasswordInput').value;
+            const err = document.getElementById('adminLoginError');
+            if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
+                err.classList.add('hidden');
+                sessionStorage.setItem('cg_admin_auth', 'true');
+                unlockAdminUI();
+            } else {
+                err.textContent = '❌ Invalid admin username or password.';
+                err.classList.remove('hidden');
+            }
+        });
+
+        window.insertHtmlIntoEditor = function(editor, html) {
+            if (!editor) return false;
+            try {
+                if (editor.$.html && typeof editor.$.html.insert === 'function') {
+                    editor.$.html.insert(html);
+                    return true;
+                }
+            } catch (e) {}
+            try {
+                const existing = editor.$.html.get() || '';
+                editor.$.html.set(existing + html);
+                return true;
+            } catch (e3) { return false; }
+        };
 
         const classSubjects = {
             'class10': [
@@ -521,758 +493,792 @@
             ]
         };
 
-        function isClassAllowed(classId) {
-            if (studentAllowedClass === 'all') return true;
-            return studentAllowedClass === classId;
+        function findClassBySubject(subjectId) {
+            for (const cls in classSubjects) {
+                if (classSubjects[cls].some(s => s.id === subjectId)) return cls;
+            }
+            return '';
         }
 
-        function updateClassCardsLockState() {
-            ['class10', 'class11_12', 'bbs1'].forEach(id => {
-                const lockEl = document.getElementById(`lock-${id}`);
-                const cardEl = document.getElementById(`card-${id}`);
-                if (!lockEl || !cardEl) return;
-                if (isClassAllowed(id)) {
-                    lockEl.classList.add('hidden');
-                    cardEl.classList.remove('opacity-60');
-                } else {
-                    lockEl.classList.remove('hidden');
-                    cardEl.classList.add('opacity-60');
+        const classSelect = document.getElementById('classLevel');
+        const subjectSelect = document.getElementById('subject');
+
+        function populateSubjects() {
+            const classVal = classSelect.value;
+            subjectSelect.innerHTML = '<option value="" disabled selected>-- Select Subject --</option>';
+            if (classVal && classSubjects[classVal]) {
+                classSubjects[classVal].forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = sub.id;
+                    opt.textContent = sub.name;
+                    subjectSelect.appendChild(opt);
+                });
+            } else {
+                subjectSelect.innerHTML = '<option value="" disabled selected>-- Select Class First --</option>';
+            }
+        }
+        classSelect.addEventListener('change', populateSubjects);
+        if (classSelect.value) populateSubjects();
+
+        const manageClass = document.getElementById('manageClass');
+        const manageSubject = document.getElementById('manageSubject');
+        manageClass.addEventListener('change', () => {
+            const classVal = manageClass.value;
+            manageSubject.innerHTML = '<option value="" disabled selected>-- Subject --</option>';
+            if (classVal && classSubjects[classVal]) {
+                classSubjects[classVal].forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = sub.id;
+                    opt.textContent = sub.name;
+                    manageSubject.appendChild(opt);
+                });
+            }
+        });
+
+        window.enterEditMode = function(id, item) {
+            try {
+                window.editingQuestionId = id;
+                let cls = item.classLevel || findClassBySubject(item.subject) || '';
+                if (!window.editors.question || !window.editors.answer) {
+                    if (typeof window.startAdminEditors === 'function') window.startAdminEditors();
                 }
+                classSelect.value = cls;
+                populateSubjects();
+                if (item.subject) {
+                    ensureYearOptionExists(subjectSelect, item.subject);
+                    subjectSelect.value = item.subject;
+                }
+                const yearSelect = document.getElementById('year');
+                if (item.year) {
+                    ensureYearOptionExists(yearSelect, item.year);
+                    yearSelect.value = String(item.year);
+                }
+                if (window.editors.question && window.editors.answer) {
+                    window.editors.question.$.html.set(item.question || '');
+                    window.editors.answer.$.html.set(item.answer || '');
+                    window.__pendingEdit = null;
+                } else {
+                    window.__pendingEdit = { question: item.question || '', answer: item.answer || '' };
+                }
+                document.getElementById('formCardTitle').innerText = 'Edit Question';
+                document.getElementById('saveBtn').innerHTML = '💾 Update Question';
+                document.getElementById('editBanner').classList.remove('hidden');
+                document.getElementById('editBannerText').innerText = `Editing Question ID: ${id}`;
+                document.getElementById('statusMsg').classList.add('hidden');
+                document.getElementById('addSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (err) {
+                console.error(err);
+                alert('Could not open edit mode: ' + err.message);
+            }
+        };
+
+        window.exitEditMode = function(clearEditors = true) {
+            window.editingQuestionId = null;
+            window.__pendingEdit = null;
+            document.getElementById('formCardTitle').innerText = 'Add New Question';
+            document.getElementById('saveBtn').innerHTML = '➕ Save Question';
+            document.getElementById('editBanner').classList.add('hidden');
+            if (clearEditors && window.editors.question && window.editors.answer) {
+                window.editors.question.$.html.set('');
+                window.editors.answer.$.html.set('');
+            }
+        };
+
+        document.getElementById('cancelEditBtn').addEventListener('click', () => exitEditMode(true));
+
+        window.openTableBuilder = function(which, initRows = 3, initCols = 3) {
+            window.tableBuilderTarget = which;
+            document.getElementById('tableBuilderTitle').innerText = `Visual Table Builder — ${which.toUpperCase()}`;
+            document.getElementById('tbRows').value = initRows;
+            document.getElementById('tbCols').value = initCols;
+            gridData = Array.from({ length: initRows }, () => Array(initCols).fill(''));
+            renderVisualGrid();
+            const modal = document.getElementById('tableBuilderModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeTableBuilder = function() {
+            const modal = document.getElementById('tableBuilderModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function renderVisualGrid() {
+            const container = document.getElementById('visualGridContainer');
+            const rows = gridData.length;
+            const cols = rows > 0 ? gridData[0].length : 0;
+            let html = `<div class="grid gap-2" style="grid-template-columns: repeat(${cols}, minmax(140px, 1fr));">`;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const label = `R${r + 1} C${c + 1}`;
+                    const val = (gridData[r][c] || '').replace(/"/g, '&quot;');
+                    html += `<div class="bg-white border rounded-lg p-2"><div class="text-[10px] font-bold text-indigo-600 mb-1">${label}</div><input type="text" class="grid-input" data-r="${r}" data-c="${c}" value="${val}"></div>`;
+                }
+            }
+            html += `</div>`;
+            container.innerHTML = html;
+            container.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('input', (e) => { gridData[parseInt(e.target.dataset.r)][parseInt(e.target.dataset.c)] = e.target.value; });
             });
         }
 
-        window.openClass = function(id, name) {
-            if (!isClassAllowed(id)) {
-                alert('🔒 This class is locked. You have not purchased access for this class. Please contact Concept Gate Nepal on WhatsApp to unlock it.');
+        window.rebuildVisualGrid = function() {
+            const nr = Math.max(1, Math.min(12, parseInt(document.getElementById('tbRows').value) || 3));
+            const nc = Math.max(1, Math.min(6, parseInt(document.getElementById('tbCols').value) || 3));
+            const nd = [];
+            for (let r = 0; r < nr; r++) {
+                const row = [];
+                for (let c = 0; c < nc; c++) row.push((gridData[r] && gridData[r][c]) ? gridData[r][c] : '');
+                nd.push(row);
+            }
+            gridData = nd;
+            renderVisualGrid();
+        };
+
+        window.visualAddRow = function() {
+            const cols = gridData[0] ? gridData[0].length : 3;
+            gridData.push(Array(cols).fill(''));
+            document.getElementById('tbRows').value = gridData.length;
+            renderVisualGrid();
+        };
+        window.visualRemoveRow = function() {
+            if (gridData.length <= 1) return alert('At least 1 row required.');
+            gridData.pop();
+            document.getElementById('tbRows').value = gridData.length;
+            renderVisualGrid();
+        };
+        window.visualAddCol = function() {
+            gridData.forEach(row => row.push(''));
+            document.getElementById('tbCols').value = gridData[0].length;
+            renderVisualGrid();
+        };
+        window.visualRemoveCol = function() {
+            if (!gridData[0] || gridData[0].length <= 1) return alert('At least 1 column required.');
+            gridData.forEach(row => row.pop());
+            document.getElementById('tbCols').value = gridData[0].length;
+            renderVisualGrid();
+        };
+        window.clearVisualGrid = function() {
+            gridData = gridData.map(row => row.map(() => ''));
+            renderVisualGrid();
+        };
+
+        window.insertVisualTable = function() {
+            const editor = window.editors[window.tableBuilderTarget];
+            if (!editor) return alert('Editor not ready.');
+            const cellStyle = 'border:1px solid #1e293b;padding:8px 10px;vertical-align:top;min-width:85px;';
+            let html = `<table style="width:100%;border-collapse:collapse;"><tbody>`;
+            gridData.forEach(row => {
+                html += `<tr>`;
+                row.forEach(val => {
+                    const t = (val || '').trim();
+                    html += `<td style="${cellStyle}">${t ? `<p>${t}</p>` : `<p><br></p>`}</td>`;
+                });
+                html += `</tr>`;
+            });
+            html += `</tbody></table><p><br></p>`;
+            insertHtmlIntoEditor(editor, html);
+            closeTableBuilder();
+        };
+
+        async function compressImageFile(file, maxSide = 1080, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) return reject(new Error('Not an image.'));
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    let { width, height } = img;
+                    if (width > maxSide || height > maxSide) {
+                        const ratio = Math.min(maxSide / width, maxSide / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width; canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Compression failed.')), 'image/jpeg', quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Failed to load image.')); };
+                img.src = objectUrl;
+            });
+        }
+
+        window.uploadImageFileToHost = async function(file) {
+            const compressedBlob = await compressImageFile(file, 1080, 0.7);
+            const formData = new FormData();
+            formData.append('file', compressedBlob, 'question-image.jpg');
+            formData.append('upload_preset', window.CLOUDINARY_UPLOAD_PRESET);
+            const response = await fetch(`https://api.cloudinary.com/v1_1/${window.CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
+            const data = await response.json();
+            if (!response.ok || !data.secure_url) throw new Error(data.error?.message || 'Cloudinary upload failed');
+            return data.secure_url;
+        };
+
+        window.convertBase64ImagesToHostedUrls = async function(html, statusCallback) {
+            if (!html || !html.includes('data:image/')) return html;
+            const imgRegex = /<img\b[^>]*src=["'](data:image\/[^"']+)["'][^>]*>/gi;
+            const matches = [...html.matchAll(imgRegex)];
+            if (!matches.length) return html;
+            let updatedHtml = html;
+            let count = 0;
+            for (const match of matches) {
+                count++;
+                const fullTag = match[0];
+                const dataUrl = match[1];
+                if (statusCallback) statusCallback(`⏳ Uploading embedded image ${count}/${matches.length}...`, 'text-blue-600');
+                window.showUploadToast(`Uploading embedded image ${count}/${matches.length}...`, true);
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                const file = new File([blob], `pasted-${count}.jpg`, { type: blob.type || 'image/jpeg' });
+                const hostedUrl = await window.uploadImageFileToHost(file);
+                updatedHtml = updatedHtml.replace(fullTag, fullTag.replace(dataUrl, hostedUrl));
+            }
+            return updatedHtml;
+        };
+
+        const directImageInput = document.getElementById('directImageInput');
+        window.triggerImageUpload = function(which) {
+            window.activeEditorForImage = which;
+            directImageInput.click();
+        };
+
+        directImageInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const editor = window.editors[window.activeEditorForImage];
+            if (!editor) { alert('Editor not ready.'); directImageInput.value = ''; return; }
+            try {
+                let combinedHtml = '';
+                for (let i = 0; i < files.length; i++) {
+                    window.showUploadToast(`Uploading image ${i + 1} / ${files.length} to Cloudinary...`, true);
+                    const imageUrl = await window.uploadImageFileToHost(files[i]);
+                    combinedHtml += `<img src="${imageUrl}" alt="Uploaded Image" style="max-width:100%;height:auto;border-radius:8px;margin:10px 0;display:block;"><p><br></p>`;
+                }
+                insertHtmlIntoEditor(editor, combinedHtml);
+                window.showUploadToast(`✅ Uploaded ${files.length} image(s)!`, false);
+                setTimeout(() => window.showUploadToast('', false), 2500);
+            } catch (err) {
+                window.showUploadToast('', false);
+                alert('Image upload failed: ' + err.message);
+            } finally {
+                directImageInput.value = '';
+            }
+        });
+
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+            if (!window.editors.question || !window.editors.answer) return alert('Editors are loading.');
+            exitEditMode(false);
+            classSelect.value = 'bbs1';
+            populateSubjects();
+            subjectSelect.value = 'mgt211';
+            ensureYearOptionExists(document.getElementById('year'), '2083');
+            document.getElementById('year').value = '2083';
+            window.editors.question.$.html.set('<p><strong>Q. Sample Question:</strong> Calculate the current ratio from given data.</p>');
+            window.editors.answer.$.html.set('<p><strong>Solution:</strong> Current Ratio = Current Assets / Current Liabilities = 2:1</p>');
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.js"></script>
+
+    <!-- FIREBASE + APP LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, updateDoc, setDoc, deleteDoc, doc, getDoc, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDydTDF5_DOC3BDH6YAbkcNu_NT0qmRcTc",
+            authDomain: "nepplaygaming.firebaseapp.com",
+            projectId: "nepplaygaming",
+            storageBucket: "nepplaygaming.firebasestorage.app",
+            messagingSenderId: "893565645520",
+            appId: "1:893565645520:web:09d4cb4069dae55d6ee4d5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ==================== YEARS MANAGER ====================
+        const DEFAULT_YEARS = [
+            { value: '2079', label: '2079' }, { value: '2080', label: '2080' },
+            { value: '2081', label: '2081' }, { value: '2082', label: '2082' }, { value: '2083', label: '2083' }
+        ];
+        let yearList = [];
+
+        function mergeDefaultYears(list) {
+            const map = new Map();
+            DEFAULT_YEARS.forEach(y => map.set(y.value, y));
+            (list || []).forEach(y => {
+                const val = String(typeof y === 'string' ? y : y.value).trim();
+                const lbl = String(typeof y === 'string' ? y : (y.label || y.value)).trim();
+                if (val) map.set(val, { value: val, label: lbl || val });
+            });
+            return Array.from(map.values());
+        }
+
+        function renderYearSelects() {
+            const yearSelect = document.getElementById('year');
+            const manageYearSelect = document.getElementById('manageYear');
+            const prevAdd = yearSelect.value, prevManage = manageYearSelect.value;
+            yearSelect.innerHTML = '<option value="" disabled>-- Select Year --</option>';
+            manageYearSelect.innerHTML = '<option value="" disabled>-- Year --</option>';
+            yearList.forEach(item => {
+                [yearSelect, manageYearSelect].forEach(sel => {
+                    const opt = document.createElement('option');
+                    opt.value = item.value; opt.textContent = item.label || item.value;
+                    sel.appendChild(opt);
+                });
+            });
+            if (prevAdd && Array.from(yearSelect.options).some(o => o.value === prevAdd)) yearSelect.value = prevAdd;
+            if (prevManage && Array.from(manageYearSelect.options).some(o => o.value === prevManage)) manageYearSelect.value = prevManage;
+            renderYearManagerList();
+        }
+
+        function renderYearManagerList() {
+            const container = document.getElementById('yearManagerList');
+            if (!container) return;
+            if (!yearList.length) { container.innerHTML = '<div class="text-sm text-gray-400 italic text-center py-4">No years configured.</div>'; return; }
+            container.innerHTML = '';
+            yearList.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 bg-slate-50 border rounded-xl p-2.5';
+                const valInput = document.createElement('input'); valInput.type = 'text'; valInput.value = item.value; valInput.className = 'flex-1 border rounded-lg px-2.5 py-1.5 text-sm';
+                const lblInput = document.createElement('input'); lblInput.type = 'text'; lblInput.value = item.label || item.value; lblInput.className = 'flex-1 border rounded-lg px-2.5 py-1.5 text-sm';
+                const saveBtn = document.createElement('button'); saveBtn.type = 'button'; saveBtn.className = 'bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg'; saveBtn.textContent = '✓';
+                saveBtn.onclick = () => {
+                    const nv = valInput.value.trim(), nl = lblInput.value.trim();
+                    if (!nv) return showYearManagerMsg('❌ Year cannot be empty.', 'text-red-600');
+                    yearList[idx] = { value: nv, label: nl || nv };
+                    persistYears('✅ Year updated.');
+                };
+                const upBtn = document.createElement('button'); upBtn.type = 'button'; upBtn.className = 'bg-gray-200 text-gray-700 text-xs font-bold px-2 py-1.5 rounded-lg'; upBtn.textContent = '↑'; upBtn.disabled = idx === 0;
+                upBtn.onclick = () => { if (idx === 0) return; [yearList[idx-1], yearList[idx]] = [yearList[idx], yearList[idx-1]]; persistYears('✅ Order updated.'); };
+                const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg'; delBtn.textContent = '🗑';
+                delBtn.onclick = () => { if (yearList.length <= 1) return; if (confirm(`Remove "${item.label || item.value}"?`)) { yearList.splice(idx, 1); persistYears('✅ Year removed.'); } };
+                row.append(valInput, lblInput, saveBtn, upBtn, delBtn);
+                container.appendChild(row);
+            });
+        }
+
+        function showYearManagerMsg(text, colorClass) {
+            const msg = document.getElementById('yearManagerMsg');
+            if (!msg) return;
+            msg.textContent = text;
+            msg.className = `mb-3 text-xs font-bold rounded-lg p-2.5 text-center block ${colorClass || 'text-green-700 bg-green-50 border border-green-200'}`;
+            setTimeout(() => msg.classList.add('hidden'), 3000);
+        }
+
+        async function persistYears(successMsg) {
+            localStorage.setItem('cg_ebook_years', JSON.stringify(yearList));
+            renderYearSelects();
+            try {
+                await setDoc(doc(db, 'ebook_settings', 'years'), { years: yearList, updatedAt: serverTimestamp() }, { merge: true });
+                if (successMsg) showYearManagerMsg(successMsg, 'text-green-700 bg-green-50 border border-green-200');
+            } catch (err) { if (successMsg) showYearManagerMsg('⚠️ Saved locally only: ' + err.message, 'text-amber-800'); }
+        }
+
+        window.openYearManager = () => { document.getElementById('yearManagerModal').classList.remove('hidden'); document.getElementById('yearManagerModal').classList.add('flex'); renderYearManagerList(); };
+        window.closeYearManager = () => { document.getElementById('yearManagerModal').classList.add('hidden'); document.getElementById('yearManagerModal').classList.remove('flex'); };
+        window.addNewYear = () => {
+            const inp = document.getElementById('newYearInput');
+            const raw = (inp.value || '').trim();
+            if (!raw) return showYearManagerMsg('❌ Enter a year first.', 'text-red-600');
+            if (yearList.some(y => y.value.toLowerCase() === raw.toLowerCase())) return showYearManagerMsg('❌ Already exists.', 'text-red-600');
+            yearList.push({ value: raw, label: raw });
+            inp.value = '';
+            persistYears('✅ Year added.');
+        };
+
+        async function initYears() {
+            const local = localStorage.getItem('cg_ebook_years');
+            yearList = mergeDefaultYears(local ? JSON.parse(local) : DEFAULT_YEARS);
+            renderYearSelects();
+            try {
+                const snap = await getDoc(doc(db, 'ebook_settings', 'years'));
+                if (snap.exists() && Array.isArray(snap.data().years) && snap.data().years.length) {
+                    yearList = mergeDefaultYears(snap.data().years);
+                    localStorage.setItem('cg_ebook_years', JSON.stringify(yearList));
+                    renderYearSelects();
+                }
+            } catch (e) {}
+        }
+
+        // ==================== SOURCES MANAGER ====================
+        const DEFAULT_SOURCES = [
+            { name: 'NEB / CDC Nepal Official Curriculum', note: 'SEE & Class 11-12 model/past questions' },
+            { name: 'Tribhuvan University (TU) Syllabus & Past Papers', note: 'BBS 1st Year MGT subjects' },
+            { name: 'Standard Old is Gold Reference Books', note: 'Curated exam-oriented solutions' }
+        ];
+        let sourceList = [];
+
+        function renderSourcesManagerList() {
+            const container = document.getElementById('sourcesManagerList');
+            if (!container) return;
+            if (!sourceList.length) {
+                container.innerHTML = '<div class="text-sm text-gray-400 italic text-center py-4">No sources added yet.</div>';
                 return;
             }
-            currentClassId = id; currentClassName = name;
-            document.getElementById('view-classes').classList.add('hidden');
-            document.getElementById('view-subjects').classList.remove('hidden');
-            document.getElementById('view-years').classList.add('hidden');
-            document.getElementById('view-content').classList.add('hidden');
-            document.getElementById('subjectViewTitle').innerText = name;
-
-            const grid = document.getElementById('subjectGrid');
-            grid.innerHTML = '';
-            classSubjects[id].forEach(sub => {
-                grid.innerHTML += `
-                    <div onclick="openSubject('${sub.id}', '${sub.name}')" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-${sub.color}-500 hover:shadow-md cursor-pointer transition-all duration-200 group">
-                        <div class="w-14 h-14 bg-${sub.color}-50 text-${sub.color}-600 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform"><i class="fa-solid ${sub.icon}"></i></div>
-                        <h3 class="font-black text-lg text-slate-900 font-sans mb-1">${sub.name}</h3>
-                        <span class="text-sm text-${sub.color}-600 font-bold font-sans">Open Subject <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                    </div>
-                `;
+            container.innerHTML = '';
+            sourceList.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 bg-slate-50 border rounded-xl p-2.5';
+                const nameInput = document.createElement('input'); nameInput.type = 'text'; nameInput.value = item.name || ''; nameInput.placeholder = 'Source name'; nameInput.className = 'flex-1 border rounded-lg px-2.5 py-1.5 text-sm';
+                const noteInput = document.createElement('input'); noteInput.type = 'text'; noteInput.value = item.note || ''; noteInput.placeholder = 'Note (optional)'; noteInput.className = 'flex-1 border rounded-lg px-2.5 py-1.5 text-sm';
+                const saveBtn = document.createElement('button'); saveBtn.type = 'button'; saveBtn.className = 'bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg'; saveBtn.textContent = '✓';
+                saveBtn.onclick = () => {
+                    const nn = nameInput.value.trim(), nt = noteInput.value.trim();
+                    if (!nn) return showSourcesManagerMsg('❌ Source name required.', 'text-red-600');
+                    sourceList[idx] = { name: nn, note: nt };
+                    persistSources('✅ Source updated.');
+                };
+                const upBtn = document.createElement('button'); upBtn.type = 'button'; upBtn.className = 'bg-gray-200 text-gray-700 text-xs font-bold px-2 py-1.5 rounded-lg'; upBtn.textContent = '↑'; upBtn.disabled = idx === 0;
+                upBtn.onclick = () => { if (idx === 0) return; [sourceList[idx-1], sourceList[idx]] = [sourceList[idx], sourceList[idx-1]]; persistSources('✅ Order updated.'); };
+                const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg'; delBtn.textContent = '🗑';
+                delBtn.onclick = () => { if (confirm(`Remove source "${item.name}"?`)) { sourceList.splice(idx, 1); persistSources('✅ Source removed.'); } };
+                row.append(nameInput, noteInput, saveBtn, upBtn, delBtn);
+                container.appendChild(row);
             });
-            window.scrollTo(0, 0);
+        }
+
+        function showSourcesManagerMsg(text, colorClass) {
+            const msg = document.getElementById('sourcesManagerMsg');
+            if (!msg) return;
+            msg.textContent = text;
+            msg.className = `mb-3 text-xs font-bold rounded-lg p-2.5 text-center block ${colorClass || 'text-green-700 bg-green-50 border border-green-200'}`;
+            setTimeout(() => msg.classList.add('hidden'), 3000);
+        }
+
+        async function persistSources(successMsg) {
+            localStorage.setItem('cg_ebook_sources', JSON.stringify(sourceList));
+            renderSourcesManagerList();
+            try {
+                await setDoc(doc(db, 'ebook_settings', 'sources'), { sources: sourceList, updatedAt: serverTimestamp() }, { merge: true });
+                if (successMsg) showSourcesManagerMsg(successMsg, 'text-green-700 bg-green-50 border border-green-200');
+            } catch (err) { if (successMsg) showSourcesManagerMsg('⚠️ Saved locally only: ' + err.message, 'text-amber-800'); }
+        }
+
+        window.openSourcesManager = () => { document.getElementById('sourcesManagerModal').classList.remove('hidden'); document.getElementById('sourcesManagerModal').classList.add('flex'); renderSourcesManagerList(); };
+        window.closeSourcesManager = () => { document.getElementById('sourcesManagerModal').classList.add('hidden'); document.getElementById('sourcesManagerModal').classList.remove('flex'); };
+        window.addNewSource = () => {
+            const nInp = document.getElementById('newSourceName'), ntInp = document.getElementById('newSourceNote');
+            const rawName = (nInp.value || '').trim(), rawNote = (ntInp.value || '').trim();
+            if (!rawName) return showSourcesManagerMsg('❌ Enter a source name first.', 'text-red-600');
+            if (sourceList.some(s => s.name.toLowerCase() === rawName.toLowerCase())) return showSourcesManagerMsg('❌ Source already exists.', 'text-red-600');
+            sourceList.push({ name: rawName, note: rawNote });
+            nInp.value = ''; ntInp.value = '';
+            persistSources('✅ Source added.');
         };
 
-        // ⭐ SHOW ALL MANAGED YEARS + ANY YEARS WITH QUESTIONS (NO Qs BADGES)
-        async function loadYearsForCurrentSubject() {
-            const grid = document.getElementById('dynamicYearGrid');
-            grid.innerHTML = `
-                <div class="col-span-full text-center py-8 text-slate-500 font-sans">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-amber-500"></i>
-                    <p>Loading available years...</p>
-                </div>
-            `;
-
-            const DEFAULT_YEARS = [
-                { value: '2079', label: '2079' },
-                { value: '2080', label: '2080' },
-                { value: '2081', label: '2081' },
-                { value: '2082', label: '2082' },
-                { value: '2083', label: '2083' }
-            ];
-
-            const yearsMap = new Map();
-
-            // 1. Load managed years from Admin -> Manage Years (ebook_settings/years)
+        async function initSources() {
+            const local = localStorage.getItem('cg_ebook_sources');
+            sourceList = local ? JSON.parse(local) : DEFAULT_SOURCES.slice();
+            renderSourcesManagerList();
             try {
-                const settingsSnap = await getDoc(doc(db, 'ebook_settings', 'years'));
-                if (settingsSnap.exists()) {
-                    const data = settingsSnap.data();
-                    if (Array.isArray(data.years)) {
-                        data.years.forEach(y => {
-                            const val = String(typeof y === 'string' ? y : y.value).trim();
-                            const lbl = String(typeof y === 'string' ? y : (y.label || y.value)).trim();
-                            if (val) yearsMap.set(val, { value: val, label: lbl || val });
-                        });
-                    }
+                const snap = await getDoc(doc(db, 'ebook_settings', 'sources'));
+                if (snap.exists() && Array.isArray(snap.data().sources) && snap.data().sources.length) {
+                    sourceList = snap.data().sources.map(s => typeof s === 'string' ? { name: s, note: '' } : { name: String(s.name || ''), note: String(s.note || '') }).filter(s => s.name.trim());
+                    localStorage.setItem('cg_ebook_sources', JSON.stringify(sourceList));
+                    renderSourcesManagerList();
                 }
-            } catch (err) {
-                console.warn('Could not read ebook_settings/years:', err);
-            }
+            } catch (e) {}
+        }
 
-            // 2. Fallback to localStorage cache if Firestore has no years yet
-            if (yearsMap.size === 0) {
+        // ==================== EDITORS & QUESTIONS ====================
+        function initEditors() {
+            if (!window.isAdminAuthenticated) return;
+            if (window.editors.question && window.editors.answer) return;
+            if (typeof SUNEDITOR === 'undefined') { document.getElementById('editor-error').style.display = 'block'; return; }
+
+            async function uploadToCloudinaryHandler(files, uploadHandler) {
                 try {
-                    const raw = localStorage.getItem('cg_ebook_years');
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (Array.isArray(parsed)) {
-                            parsed.forEach(y => {
-                                const val = String(typeof y === 'string' ? y : y.value).trim();
-                                const lbl = String(typeof y === 'string' ? y : (y.label || y.value)).trim();
-                                if (val) yearsMap.set(val, { value: val, label: lbl || val });
-                            });
-                        }
+                    const results = [];
+                    for (let i = 0; i < files.length; i++) {
+                        window.showUploadToast(`Uploading ${i + 1}/${files.length} to Cloudinary...`, true);
+                        const hostedUrl = await window.uploadImageFileToHost(files[i]);
+                        results.push({ url: hostedUrl, name: files[i].name, size: files[i].size });
                     }
-                } catch (e) {}
-            }
-
-            // 3. Also include any extra years that have questions for this subject
-            try {
-                const qSnap = await getDocs(query(
-                    collection(db, "ebook_questions"),
-                    where("subject", "==", currentSubjectId)
-                ));
-                qSnap.forEach(d => {
-                    const data = d.data();
-                    const y = String(data.year || '').trim();
-                    if (!y) return;
-                    if (!yearsMap.has(y)) {
-                        yearsMap.set(y, { value: y, label: y });
-                    }
-                });
-            } catch (err) {
-                console.warn('Could not scan subject questions:', err);
-            }
-
-            // 4. Fallback to defaults if still empty
-            if (yearsMap.size === 0) {
-                DEFAULT_YEARS.forEach(y => yearsMap.set(y.value, y));
-            }
-
-            const yearsArr = Array.from(yearsMap.values()).sort((a, b) =>
-                a.value.localeCompare(b.value, undefined, { numeric: true })
-            );
-
-            grid.innerHTML = '';
-            yearsArr.forEach(y => {
-                const safeVal = String(y.value).replace(/'/g, "\\'");
-                grid.innerHTML += `
-                    <div onclick="openYear('${safeVal}')" class="bg-white rounded-2xl p-6 shadow-sm border border-amber-200 hover:border-amber-500 cursor-pointer text-center group transition-all">
-                        <div class="w-14 h-14 bg-amber-400 text-white rounded-full flex items-center justify-center text-2xl mb-3 mx-auto group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-file-lines"></i>
-                        </div>
-                        <h3 class="font-black text-2xl text-slate-900 font-sans">${y.label || y.value}</h3>
-                    </div>
-                `;
-            });
-        }
-
-        window.openSubject = async function(id, name) {
-            currentSubjectId = id; currentSubjectName = name;
-            document.getElementById('view-subjects').classList.add('hidden');
-            document.getElementById('view-years').classList.remove('hidden');
-            document.getElementById('view-content').classList.add('hidden');
-            document.getElementById('yearViewTitle').innerText = name;
-            window.scrollTo(0, 0);
-
-            await loadYearsForCurrentSubject();
-        };
-
-        // ============================================================
-        // ⭐ UNIVERSAL ZOOM ENGINE
-        // ============================================================
-        const MIN_ZOOM = 0.5;
-        const MAX_ZOOM = 2.5;
-
-        function prepareZoomStage(viewport, holder, stage) {
-            if (!viewport || !holder || !stage) return;
-            const pad = 28;
-            const baseWidth = Math.max(240, viewport.clientWidth - pad);
-
-            stage.style.transform = 'none';
-            stage.style.width = baseWidth + 'px';
-
-            const naturalWidth = Math.max(baseWidth, stage.scrollWidth || stage.offsetWidth || baseWidth);
-            const naturalHeight = Math.max(1, stage.scrollHeight || stage.offsetHeight || 100);
-
-            stage.style.width = naturalWidth + 'px';
-
-            stage.dataset.naturalWidth = String(naturalWidth);
-            stage.dataset.naturalHeight = String(naturalHeight);
-
-            const cur = parseFloat(stage.dataset.zoom || '1') || 1;
-            setStageScale(holder, stage, null, cur);
-        }
-
-        function setStageScale(holder, stage, labelEl, scale) {
-            if (!holder || !stage) return;
-            const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, scale));
-            const naturalWidth = parseFloat(stage.dataset.naturalWidth || '0') || stage.offsetWidth || 300;
-            const naturalHeight = parseFloat(stage.dataset.naturalHeight || '0') || stage.offsetHeight || 100;
-
-            stage.style.transformOrigin = 'top left';
-            stage.style.transform = `scale(${clamped})`;
-
-            holder.style.width = Math.ceil(naturalWidth * clamped) + 'px';
-            holder.style.height = Math.ceil(naturalHeight * clamped) + 'px';
-
-            stage.dataset.zoom = clamped.toFixed(2);
-            if (labelEl) labelEl.textContent = Math.round(clamped * 100) + '%';
-        }
-
-        function prepareAllZoomStages() {
-            document.querySelectorAll('.question-viewport').forEach(vp => {
-                const holder = vp.querySelector('.zoom-holder');
-                const stage = vp.querySelector('.question-content');
-                const card = vp.closest('.q-card');
-                const label = card ? card.querySelector('.question-header .zoom-label') : null;
-                prepareZoomStage(vp, holder, stage);
-                const cur = parseFloat(stage?.dataset.zoom || '1') || 1;
-                if (stage && holder) setStageScale(holder, stage, label, cur);
-            });
-
-            document.querySelectorAll('.answer-viewport').forEach(vp => {
-                const holder = vp.querySelector('.zoom-holder');
-                const stage = vp.querySelector('.answer-zoom-stage');
-                const box = vp.closest('.answer-box');
-                const label = box ? box.querySelector('.answer-header .zoom-label') : null;
-                prepareZoomStage(vp, holder, stage);
-                const cur = parseFloat(stage?.dataset.zoom || '1') || 1;
-                if (stage && holder) setStageScale(holder, stage, label, cur);
-            });
-        }
-
-        window.zoomQuestion = function(btn, delta) {
-            const box = btn.closest('.question-box');
-            if (!box) return;
-            const holder = box.querySelector('.zoom-holder');
-            const stage = box.querySelector('.question-content');
-            const label = box.querySelector('.zoom-label');
-            const current = parseFloat(stage.dataset.zoom || '1');
-            setStageScale(holder, stage, label, current + delta);
-        };
-
-        window.resetQuestionZoom = function(btn) {
-            const box = btn.closest('.question-box');
-            if (!box) return;
-            const holder = box.querySelector('.zoom-holder');
-            const stage = box.querySelector('.question-content');
-            const label = box.querySelector('.zoom-label');
-            setStageScale(holder, stage, label, 1);
-        };
-
-        window.fitQuestion = function(btn) {
-            const box = btn.closest('.question-box');
-            if (!box) return;
-            const viewport = box.querySelector('.question-viewport');
-            const holder = box.querySelector('.zoom-holder');
-            const stage = box.querySelector('.question-content');
-            const label = box.querySelector('.zoom-label');
-
-            const pad = 28;
-            const availableWidth = Math.max(240, viewport.clientWidth - pad);
-            const naturalWidth = parseFloat(stage.dataset.naturalWidth || '0') || stage.scrollWidth || availableWidth;
-
-            const fitScale = naturalWidth > 0 ? Math.min(1, availableWidth / naturalWidth) : 1;
-            setStageScale(holder, stage, label, fitScale);
-        };
-
-        window.zoomAnswer = function(btn, delta) {
-            const answerBox = btn.closest('.answer-box');
-            if (!answerBox) return;
-            const holder = answerBox.querySelector('.zoom-holder');
-            const stage = answerBox.querySelector('.answer-zoom-stage');
-            const label = answerBox.querySelector('.zoom-label');
-            const current = parseFloat(stage.dataset.zoom || '1');
-            setStageScale(holder, stage, label, current + delta);
-        };
-
-        window.resetAnswerZoom = function(btn) {
-            const answerBox = btn.closest('.answer-box');
-            if (!answerBox) return;
-            const holder = answerBox.querySelector('.zoom-holder');
-            const stage = answerBox.querySelector('.answer-zoom-stage');
-            const label = answerBox.querySelector('.zoom-label');
-            setStageScale(holder, stage, label, 1);
-        };
-
-        window.fitAnswer = function(btn) {
-            const answerBox = btn.closest('.answer-box');
-            if (!answerBox) return;
-            const viewport = answerBox.querySelector('.answer-viewport');
-            const holder = answerBox.querySelector('.zoom-holder');
-            const stage = answerBox.querySelector('.answer-zoom-stage');
-            const label = answerBox.querySelector('.zoom-label');
-
-            const pad = 28;
-            const availableWidth = Math.max(240, viewport.clientWidth - pad);
-            const naturalWidth = parseFloat(stage.dataset.naturalWidth || '0') || stage.scrollWidth || availableWidth;
-
-            const fitScale = naturalWidth > 0 ? Math.min(1, availableWidth / naturalWidth) : 1;
-            setStageScale(holder, stage, label, fitScale);
-        };
-
-        window.openYear = async function(year) {
-            document.getElementById('view-years').classList.add('hidden');
-            document.getElementById('view-content').classList.remove('hidden');
-            document.getElementById('breadcrumbClass').innerText = currentClassName;
-            document.getElementById('breadcrumbSubject').innerText = currentSubjectName;
-            document.getElementById('breadcrumbYear').innerText = year;
-            document.getElementById('contentTitle').innerText = `${currentSubjectName} — ${year}`;
-
-            const container = document.getElementById('dynamicQuestionsContainer');
-            container.innerHTML = '<div class="text-center py-10 text-slate-500 font-sans"><i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i><p>Loading questions...</p></div>';
-
-            try {
-                const q = query(
-                    collection(db, "ebook_questions"),
-                    where("subject", "==", currentSubjectId),
-                    where("year", "==", year)
-                );
-                const snap = await getDocs(q);
-
-                if (snap.empty) {
-                    document.getElementById('questionCountText').innerText = '0 Questions';
-                    container.innerHTML = '<div class="p-8 bg-white border border-slate-200 rounded-2xl text-center text-slate-500 font-sans">No questions have been added for this year yet.</div>';
-                    return;
+                    window.showUploadToast(`✅ Uploaded ${files.length} image(s)!`, false);
+                    setTimeout(() => window.showUploadToast('', false), 2000);
+                    uploadHandler({ result: results });
+                } catch (error) {
+                    window.showUploadToast('', false);
+                    alert('Image upload failed: ' + error.message);
+                    uploadHandler({ errorMessage: error.message });
                 }
-
-                const items = [];
-                snap.forEach(d => items.push(d.data()));
-                items.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-                document.getElementById('questionCountText').innerText = `${items.length} Question${items.length > 1 ? 's' : ''} Available`;
-
-                let html = '';
-                items.forEach((data, index) => {
-                    html += `
-                        <div class="q-card">
-                            <div class="p-4 sm:p-6 bg-white">
-
-                                <div class="question-box mb-4">
-                                    <div class="question-header">
-                                        <span class="flex items-center gap-2">
-                                            <span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded font-sans">Q${index + 1}</span>
-                                            <span class="font-sans">Question</span>
-                                        </span>
-                                        <div class="answer-zoom-controls">
-                                            <button type="button" class="zoom-btn" onclick="zoomQuestion(this, -0.15)" title="Zoom Out">−</button>
-                                            <span class="zoom-label">100%</span>
-                                            <button type="button" class="zoom-btn" onclick="zoomQuestion(this, 0.15)" title="Zoom In">+</button>
-                                            <button type="button" class="zoom-btn" onclick="fitQuestion(this)" title="Fit to Screen Width">Fit</button>
-                                            <button type="button" class="zoom-btn" onclick="resetQuestionZoom(this)" title="Reset 100%">100%</button>
-                                        </div>
-                                    </div>
-                                    <div class="question-viewport">
-                                        <div class="zoom-holder">
-                                            <div class="question-content question-zoom-stage text-left" data-zoom="1">${data.question || ''}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
-                                    <button type="button" onclick="toggleAnswer(this)" class="answer-toggle-btn inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg transition shadow-sm">
-                                        <i class="fa-solid fa-eye"></i>
-                                        <span>Show Solution</span>
-                                    </button>
-                                    <span class="text-xs text-slate-400 font-sans">Tap to reveal solution (slide up/down & zoom)</span>
-                                </div>
-
-                                <div class="answer-wrapper hidden mt-4">
-                                    <div class="answer-box">
-                                        <div class="answer-header">
-                                            <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Solution</span>
-                                            <div class="answer-zoom-controls">
-                                                <button type="button" class="zoom-btn" onclick="zoomAnswer(this, -0.15)" title="Zoom Out">−</button>
-                                                <span class="zoom-label">100%</span>
-                                                <button type="button" class="zoom-btn" onclick="zoomAnswer(this, 0.15)" title="Zoom In">+</button>
-                                                <button type="button" class="zoom-btn" onclick="fitAnswer(this)" title="Fit to Screen Width">Fit</button>
-                                                <button type="button" class="zoom-btn" onclick="resetAnswerZoom(this)" title="Reset 100%">100%</button>
-                                            </div>
-                                        </div>
-                                        <div class="answer-viewport">
-                                            <div class="zoom-holder">
-                                                <div class="answer-zoom-stage" data-zoom="1">
-                                                    <div>${data.answer || ''}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    `;
-                });
-
-                container.innerHTML = html;
-
-                requestAnimationFrame(() => {
-                    prepareAllZoomStages();
-                    setTimeout(prepareAllZoomStages, 300);
-                    setTimeout(prepareAllZoomStages, 900);
-                });
-
-                initPinchZoom();
-
-            } catch (error) {
-                console.error(error);
-                container.innerHTML = `<div class="p-6 bg-red-50 text-red-600 rounded-xl text-center font-sans">Error loading questions: ${error.message}</div>`;
             }
-            window.scrollTo(0, 0);
-        };
 
-        // --- PINCH TO ZOOM ON MOBILE ---
-        let pinchState = { active: false, startDist: 0, startScale: 1, viewport: null, holder: null, stage: null, label: null };
-
-        function initPinchZoom() {
-            document.querySelectorAll('.answer-viewport, .question-viewport').forEach(vp => {
-                if (vp.dataset.pinchBound) return;
-                vp.dataset.pinchBound = 'true';
-
-                vp.addEventListener('touchstart', (e) => {
-                    if (e.touches.length === 2) {
-                        const holder = vp.querySelector('.zoom-holder');
-                        const stage = vp.querySelector('.answer-zoom-stage, .question-content');
-                        const parentBox = vp.closest('.answer-box, .question-box');
-                        const label = parentBox ? parentBox.querySelector('.zoom-label') : null;
-
-                        const dx = e.touches[0].clientX - e.touches[1].clientX;
-                        const dy = e.touches[0].clientY - e.touches[1].clientY;
-
-                        if (!stage.dataset.naturalWidth) {
-                            prepareZoomStage(vp, holder, stage);
-                        }
-
-                        pinchState = {
-                            active: true,
-                            startDist: Math.hypot(dx, dy),
-                            startScale: parseFloat(stage.dataset.zoom || '1') || 1,
-                            viewport: vp,
-                            holder,
-                            stage,
-                            label
-                        };
-                    }
-                }, { passive: true });
-
-                vp.addEventListener('touchmove', (e) => {
-                    if (pinchState.active && e.touches.length === 2) {
-                        e.preventDefault();
-                        const dx = e.touches[0].clientX - e.touches[1].clientX;
-                        const dy = e.touches[0].clientY - e.touches[1].clientY;
-                        const dist = Math.hypot(dx, dy);
-                        if (pinchState.startDist > 0) {
-                            const ratio = dist / pinchState.startDist;
-                            const newScale = pinchState.startScale * ratio;
-                            setStageScale(pinchState.holder, pinchState.stage, pinchState.label, newScale);
-                        }
-                    }
-                }, { passive: false });
-
-                vp.addEventListener('touchend', () => {
-                    pinchState.active = false;
-                });
-            });
-        }
-
-        window.addEventListener('resize', () => {
-            if (document.getElementById('view-content') && !document.getElementById('view-content').classList.contains('hidden')) {
-                prepareAllZoomStages();
-            }
-        });
-
-        window.toggleAnswer = function(btn) {
-            const card = btn.closest('.q-card');
-            if (!card) return;
-            const wrapper = card.querySelector('.answer-wrapper');
-            const span = btn.querySelector('span');
-            const icon = btn.querySelector('i');
-            const hint = card.querySelector('.pt-4 span.text-slate-400, .pt-4 span.text-xs');
-
-            if (wrapper.classList.contains('hidden')) {
-                wrapper.classList.remove('hidden');
-                requestAnimationFrame(() => {
-                    prepareAllZoomStages();
-                    setTimeout(prepareAllZoomStages, 200);
-                });
-                initPinchZoom();
-                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                btn.classList.add('bg-slate-700', 'hover:bg-slate-800');
-                span.textContent = 'Hide Solution';
-                icon.className = 'fa-solid fa-eye-slash';
-                if (hint) hint.textContent = 'Solution revealed — slide up/down or use zoom buttons';
-            } else {
-                wrapper.classList.add('hidden');
-                btn.classList.remove('bg-slate-700', 'hover:bg-slate-800');
-                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                span.textContent = 'Show Solution';
-                icon.className = 'fa-solid fa-eye';
-                if (hint) hint.textContent = 'Tap to reveal solution (slide up/down & zoom)';
-            }
-        };
-
-        window.toggleAllAnswers = function(show) {
-            document.querySelectorAll('.q-card').forEach(card => {
-                const wrapper = card.querySelector('.answer-wrapper');
-                const btn = card.querySelector('.answer-toggle-btn');
-                if (!wrapper || !btn) return;
-                const span = btn.querySelector('span');
-                const icon = btn.querySelector('i');
-                const hint = card.querySelector('.pt-4 span.text-xs');
-
-                if (show) {
-                    wrapper.classList.remove('hidden');
-                    btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                    btn.classList.add('bg-slate-700', 'hover:bg-slate-800');
-                    span.textContent = 'Hide Solution';
-                    icon.className = 'fa-solid fa-eye-slash';
-                    if (hint) hint.textContent = 'Solution revealed — slide up/down or use zoom buttons';
-                } else {
-                    wrapper.classList.add('hidden');
-                    btn.classList.remove('bg-slate-700', 'hover:bg-slate-800');
-                    btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                    span.textContent = 'Show Solution';
-                    icon.className = 'fa-solid fa-eye';
-                    if (hint) hint.textContent = 'Tap to reveal solution (slide up/down & zoom)';
+            const editorConfig = {
+                width: '100%', minHeight: '200px', placeholder: 'Type or paste here...', plugins: SUNEDITOR.plugins,
+                buttonList: [['undo', 'redo'], ['bold', 'underline', 'italic', 'strike'], ['list'], ['align'], ['table', 'image', 'link'], ['removeFormat']],
+                tableStyle: { border: '1px solid #1e293b', width: '100%' },
+                onImageUploadBefore: function (files, info, uploadHandler) {
+                    if (!files || !files.length) return false;
+                    uploadToCloudinaryHandler(files, uploadHandler);
+                    return false;
                 }
-            });
-
-            if (show) {
-                requestAnimationFrame(() => {
-                    prepareAllZoomStages();
-                    setTimeout(prepareAllZoomStages, 250);
-                });
-                initPinchZoom();
-            }
-        };
-
-        window.backToClasses = function() {
-            document.getElementById('view-subjects').classList.add('hidden');
-            document.getElementById('view-classes').classList.remove('hidden');
-            window.scrollTo(0, 0);
-        };
-        window.backToSubjects = function() {
-            document.getElementById('view-years').classList.add('hidden');
-            document.getElementById('view-subjects').classList.remove('hidden');
-            window.scrollTo(0, 0);
-        };
-        window.backToYears = function() {
-            document.getElementById('view-content').classList.add('hidden');
-            document.getElementById('view-years').classList.remove('hidden');
-            window.scrollTo(0, 0);
-        };
-
-        // --- STUDENT VERIFICATION ---
-        const loginForm = document.getElementById("studentLoginForm");
-        const nameInput = document.getElementById("studentNameInput");
-        const emailInput = document.getElementById("studentEmailInput");
-        const passwordInput = document.getElementById("studentPasswordInput");
-        const loginError = document.getElementById("loginErrorMsg");
-        const loginButton = document.getElementById("loginSubmitBtn");
-        const studentGate = document.getElementById("student-gate");
-        const watermarkDiv = document.getElementById("watermark");
-
-        function showLoginError(message) {
-            if (!loginError) return;
-            loginError.textContent = message;
-            loginError.className = "text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 block";
-        }
-
-        function clearLoginError() {
-            if (!loginError) return;
-            loginError.textContent = "";
-            loginError.classList.add("hidden");
-        }
-
-        function updateWatermark() {
-            if (!studentEmail) return;
-            document.getElementById('navStudentName').innerText = studentName || 'Student';
-            document.getElementById('navStudentEmail').innerText = studentEmail;
-
-            const badgeMap = {
-                'bbs1': 'BBS 1st Year Unlocked',
-                'class10': 'Class 10 Unlocked',
-                'class11_12': 'Class 11 & 12 Unlocked',
-                'all': 'All Classes Unlocked'
             };
-            document.getElementById('accessBadgeText').innerText = badgeMap[studentAllowedClass] || 'Premium Unlocked';
-
-            let watermarkHTML = '';
-            const label = `${studentEmail} • ${studentName || 'Student'} • Concept Gate Nepal`;
-            for (let i = 0; i < 36; i++) {
-                watermarkHTML += `<span>${label}</span>`;
-            }
-            watermarkDiv.innerHTML = watermarkHTML;
-            watermarkDiv.style.display = "flex";
-        }
-
-        function showStudentAccess(name, email, classLevel) {
-            studentName = name || "Student";
-            studentEmail = email;
-            studentAllowedClass = classLevel || "bbs1";
-
-            localStorage.setItem("ebook_student_name", studentName);
-            localStorage.setItem("ebook_student_email", studentEmail);
-            localStorage.setItem("ebook_allowed_class", studentAllowedClass);
-
-            if (studentGate) studentGate.style.display = "none";
-            updateWatermark();
-            updateClassCardsLockState();
-        }
-
-        async function verifyAndLogin(email, password, nameVal) {
-            let authSuccess = false;
             try {
-                await signInWithEmailAndPassword(auth, email, password);
-                authSuccess = true;
-            } catch (authErr) {
-                console.warn("Firebase Auth login failed, trying Firestore paid_students check:", authErr.message);
+                window.editors.question = SUNEDITOR.create(document.getElementById('questionEditor'), editorConfig);
+                window.editors.answer = SUNEDITOR.create(document.getElementById('answerEditor'), editorConfig);
+                if (window.__pendingEdit) {
+                    window.editors.question.$.html.set(window.__pendingEdit.question || '');
+                    window.editors.answer.$.html.set(window.__pendingEdit.answer || '');
+                    window.__pendingEdit = null;
+                }
+            } catch (err) {
+                document.getElementById('editor-error').style.display = 'block';
+                document.getElementById('editor-error').textContent = 'Editor init error: ' + err.message;
             }
+        }
+        window.startAdminEditors = initEditors;
 
-            const stuRef = doc(db, "paid_students", email);
-            const stuSnap = await getDoc(stuRef);
+        function hasContent(editor) {
+            if (!editor) return false;
+            const html = editor.$.html.get() || '';
+            return html.replace(/<[^>]*>/g, '').trim().length > 0 || /<img|<table/i.test(html);
+        }
 
-            if (!stuSnap.exists()) {
-                if (authSuccess) await signOut(auth);
-                throw new Error("❌ This email is not activated yet. Please pay Rs. 250 via WhatsApp QR and contact Concept Gate Nepal admin.");
-            }
+        const form = document.getElementById('addQuestionForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const statusMsg = document.getElementById('statusMsg');
 
-            const data = stuSnap.data();
-            if (data.active === false) {
-                if (authSuccess) await signOut(auth);
-                throw new Error("❌ Your access is currently inactive. Please contact Concept Gate Nepal admin.");
-            }
+        function showStatus(text, colorClass) {
+            statusMsg.textContent = text;
+            statusMsg.className = `mt-4 text-center font-bold block ${colorClass}`;
+            statusMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
 
-            if (!authSuccess) {
-                const storedPassword = String(data.password || "").trim();
-                const defaultPasswords = ["123456", email, String(data.phone || "").trim()].filter(Boolean);
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const classVal = document.getElementById('classLevel').value;
+            const subjectVal = document.getElementById('subject').value;
+            const yearVal = document.getElementById('year').value;
+            if (!classVal) return showStatus('❌ Please select a Class.', 'text-red-600');
+            if (!subjectVal) return showStatus('❌ Please select a Subject.', 'text-red-600');
+            if (!yearVal) return showStatus('❌ Please select a Year.', 'text-red-600');
+            if (!window.editors.question || !window.editors.answer) return showStatus('❌ Editors not ready.', 'text-red-600');
+            if (!hasContent(window.editors.question) || !hasContent(window.editors.answer)) return showStatus('❌ Question and Answer cannot be empty.', 'text-red-600');
 
-                if (storedPassword) {
-                    if (password !== storedPassword) {
-                        throw new Error("❌ Incorrect password. Please check your password or contact admin.");
-                    }
+            saveBtn.disabled = true;
+            const isEditing = !!window.editingQuestionId;
+            saveBtn.innerHTML = `⏳ ${isEditing ? 'Updating...' : 'Saving...'}`;
+            showStatus('⏳ Checking & uploading images to Cloudinary...', 'text-blue-600');
+
+            try {
+                let questionHTML = window.editors.question.$.html.get();
+                let answerHTML = window.editors.answer.$.html.get();
+
+                if (questionHTML.includes('data:image/')) {
+                    questionHTML = await window.convertBase64ImagesToHostedUrls(questionHTML, showStatus);
+                    window.editors.question.$.html.set(questionHTML);
+                }
+                if (answerHTML.includes('data:image/')) {
+                    answerHTML = await window.convertBase64ImagesToHostedUrls(answerHTML, showStatus);
+                    window.editors.answer.$.html.set(answerHTML);
+                }
+                if (questionHTML.includes('data:image/') || answerHTML.includes('data:image/')) {
+                    throw new Error('One or more images are still embedded as Base64. Delete them and re-insert using "Insert Image".');
+                }
+                const totalBytes = new Blob([questionHTML, answerHTML]).size;
+                if (totalBytes > 900000) throw new Error(`Content is too large (${Math.round(totalBytes / 1024)} KB).`);
+
+                if (isEditing) {
+                    await updateDoc(doc(db, "ebook_questions", window.editingQuestionId), {
+                        classLevel: classVal, subject: subjectVal, year: yearVal,
+                        question: questionHTML, answer: answerHTML, updatedAt: serverTimestamp()
+                    });
+                    showStatus('✅ Question updated successfully!', 'text-green-600');
+                    window.exitEditMode(true);
+                    document.getElementById('loadQuestionsBtn').click();
+                    refreshDashboardStats();
                 } else {
-                    if (!defaultPasswords.includes(password) && password.length < 4) {
-                        throw new Error("❌ Incorrect password. Use default 123456 or contact admin.");
-                    }
+                    await addDoc(collection(db, "ebook_questions"), {
+                        classLevel: classVal, subject: subjectVal, year: yearVal,
+                        question: questionHTML, answer: answerHTML, createdAt: serverTimestamp()
+                    });
+                    showStatus('✅ Question added successfully!', 'text-green-600');
+                    window.editors.question.$.html.set('');
+                    window.editors.answer.$.html.set('');
+                    refreshDashboardStats();
                 }
-            }
-
-            try {
-                await setDoc(doc(db, "ebook_users", email), {
-                    email,
-                    name: nameVal || data.name || "Student",
-                    paid: true,
-                    classLevel: data.classLevel || "bbs1",
-                    app: "concept_gate_nepal",
-                    lastLoginAt: serverTimestamp()
-                }, { merge: true });
-            } catch (logErr) {
-                console.warn("Could not update ebook_users:", logErr);
-            }
-
-            showStudentAccess(
-                nameVal || data.name || "Student",
-                email,
-                data.classLevel || "bbs1"
-            );
-        }
-
-        loginForm.addEventListener("submit", async function(event) {
-            event.preventDefault();
-            clearLoginError();
-
-            const nameVal = nameInput.value.trim();
-            const email = emailInput.value.trim().toLowerCase();
-            const password = passwordInput.value;
-
-            if (!nameVal) return showLoginError("Please enter your full name.");
-            if (!email) return showLoginError("Please enter your email address.");
-            if (!password) return showLoginError("Please enter your password (default: 123456).");
-
-            loginButton.disabled = true;
-            loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Verifying...';
-
-            try {
-                await verifyAndLogin(email, password, nameVal);
             } catch (error) {
-                showLoginError(error.message || "Login failed. Please try again.");
+                showStatus('❌ Error: ' + error.message, 'text-red-600');
             } finally {
-                loginButton.disabled = false;
-                loginButton.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-2"></i> Login & Open eBook';
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = window.editingQuestionId ? '💾 Update Question' : '➕ Save Question';
             }
         });
 
-        onAuthStateChanged(auth, async function(user) {
-            if (user && user.email) {
-                const email = user.email.toLowerCase();
-                try {
-                    const stuSnap = await getDoc(doc(db, "paid_students", email));
-                    if (stuSnap.exists() && stuSnap.data().active !== false) {
-                        const data = stuSnap.data();
-                        showStudentAccess(
-                            nameInput.value.trim() || data.name || user.displayName || "Student",
-                            email,
-                            data.classLevel || "bbs1"
-                        );
-                        return;
-                    }
-                } catch (err) {
-                    console.error("Auth state paid check error:", err);
-                }
-                await signOut(auth);
-            } else {
-                studentAllowedClass = null;
-                studentName = "";
-                studentEmail = "";
-                if (studentGate) studentGate.style.display = "flex";
-                watermarkDiv.innerHTML = "";
-                watermarkDiv.style.display = "none";
-                updateClassCardsLockState();
-            }
+        // Manage questions
+        const loadQuestionsBtn = document.getElementById('loadQuestionsBtn');
+        const manageList = document.getElementById('manageList');
+        const manageStatus = document.getElementById('manageStatus');
+        window.loadedQuestionsMap = {};
+
+        loadQuestionsBtn.addEventListener('click', async () => {
+            const s = document.getElementById('manageSubject').value;
+            const y = document.getElementById('manageYear').value;
+            if (!s || !y) return alert('Select Subject and Year first.');
+            manageList.innerHTML = '<div class="text-sm text-gray-500">Loading...</div>';
+            try {
+                const snap = await getDocs(query(collection(db, "ebook_questions"), where("subject", "==", s), where("year", "==", y)));
+                if (snap.empty) { manageList.innerHTML = '<div class="text-sm text-gray-500 italic">No questions found.</div>'; return; }
+                const items = []; snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+                window.loadedQuestionsMap = {}; manageList.innerHTML = '';
+                items.forEach((item, idx) => {
+                    window.loadedQuestionsMap[item.id] = item;
+                    const temp = document.createElement('div'); temp.innerHTML = item.question || '';
+                    const preview = (temp.textContent || '').trim().slice(0, 110);
+                    const row = document.createElement('div');
+                    row.className = 'manage-row flex items-center justify-between gap-4 p-4 bg-slate-50 border rounded-xl';
+                    row.innerHTML = `<div class="text-sm text-gray-800 flex-1 min-w-0"><span class="font-bold text-indigo-700 mr-2">Q${idx + 1}.</span><span>${preview || '(Table/Image)'}...</span></div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" class="edit-q-btn bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">✏️ Edit</button>
+                        <button type="button" class="delete-q-btn bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">🗑 Delete</button>
+                    </div>`;
+                    manageList.appendChild(row);
+                });
+                manageList.querySelectorAll('.edit-q-btn').forEach(btn => btn.onclick = () => window.enterEditMode(btn.dataset.id, window.loadedQuestionsMap[btn.dataset.id]));
+                manageList.querySelectorAll('.delete-q-btn').forEach(btn => btn.onclick = async () => {
+                    if (!confirm('Delete permanently?')) return;
+                    await deleteDoc(doc(db, "ebook_questions", btn.dataset.id));
+                    btn.closest('.manage-row')?.remove();
+                    refreshDashboardStats();
+                });
+            } catch (err) { manageList.innerHTML = `<div class="text-sm text-red-600">Error: ${err.message}</div>`; }
         });
 
-        window.switchStudent = async function() {
-            try { await signOut(auth); } catch (e) {}
-            studentAllowedClass = null;
-            studentName = "";
-            studentEmail = "";
-            localStorage.removeItem("ebook_student_name");
-            localStorage.removeItem("ebook_student_email");
-            localStorage.removeItem("ebook_allowed_class");
+        // ==================== STUDENTS ====================
+        const paidStudentForm = document.getElementById('paidStudentForm');
+        const paidStudentsList = document.getElementById('paidStudentsList');
+        const paidStatusMsg = document.getElementById('paidStatusMsg');
+        const registeredList = document.getElementById('registeredList');
+        const registeredStatusMsg = document.getElementById('registeredStatusMsg');
 
-            if (loginForm) loginForm.reset();
-            if (studentGate) studentGate.style.display = "flex";
-            if (watermarkDiv) {
-                watermarkDiv.innerHTML = "";
-                watermarkDiv.style.display = "none";
-            }
-            updateClassCardsLockState();
-            clearLoginError();
-        };
-
-        // --- SECURITY ---
-        document.addEventListener('contextmenu', event => event.preventDefault());
-
-        document.addEventListener('keydown', function(e) {
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'p' || e.key === 's')) {
-                e.preventDefault();
-                alert("Copying, printing, and saving are disabled for security.");
-            }
-            if (e.key === 'PrintScreen' || e.keyCode === 44) {
-                blurScreen();
-            }
-        });
-
-        window.addEventListener('blur', blurScreen);
-
-        function blurScreen() {
-            const overlay = document.getElementById('focus-loss-overlay');
-            overlay.style.display = 'flex';
-            try { navigator.clipboard.writeText(''); } catch (err) {}
+        async function refreshDashboardStats() {
+            try {
+                const [paidSnap, usersSnap, qSnap] = await Promise.all([
+                    getDocs(collection(db, "paid_students")),
+                    getDocs(collection(db, "ebook_users")),
+                    getDocs(collection(db, "ebook_questions"))
+                ]);
+                let bbs = 0, c10 = 0, c11 = 0, all = 0;
+                const paidMap = {};
+                paidSnap.forEach(d => {
+                    const data = d.data(); paidMap[d.id.toLowerCase()] = data;
+                    if (data.classLevel === 'bbs1') bbs++;
+                    else if (data.classLevel === 'class10') c10++;
+                    else if (data.classLevel === 'class11_12') c11++;
+                    else if (data.classLevel === 'all') all++;
+                });
+                const merged = new Set(Object.keys(paidMap));
+                usersSnap.forEach(d => { const em = (d.data().email || d.id || '').toLowerCase(); if (em) merged.add(em); });
+                let pending = 0; merged.forEach(em => { if (!paidMap[em]) pending++; });
+                document.getElementById('statPaidTotal').innerText = paidSnap.size;
+                document.getElementById('statPaidBreakdown').innerText = `BBS: ${bbs} • Cl10: ${c10} • 11/12: ${c11} • All: ${all}`;
+                document.getElementById('statRegisteredTotal').innerText = merged.size;
+                document.getElementById('statPendingTotal').innerText = pending;
+                document.getElementById('statQuestionsTotal').innerText = qSnap.size;
+            } catch (e) {}
         }
 
-        const overlayEl = document.getElementById('focus-loss-overlay');
-        if (overlayEl) {
-            overlayEl.addEventListener('click', function() {
-                this.style.display = 'none';
-                window.focus();
-            });
+        async function loadPaidStudents() {
+            try {
+                const snap = await getDocs(collection(db, "paid_students"));
+                document.getElementById('paidListCount').innerText = snap.size;
+                if (snap.empty) { paidStudentsList.innerHTML = '<div class="text-sm text-gray-400 italic">No paid students yet.</div>'; return; }
+                paidStudentsList.innerHTML = '';
+                snap.forEach(d => {
+                    const stu = { id: d.id, ...d.data() };
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-3 p-3 bg-slate-50 border rounded-xl text-sm';
+                    row.innerHTML = `<div><span class="font-bold">${stu.email}</span> (${stu.name || 'No name'}) <span class="ml-2 text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${stu.classLevel || 'N/A'}</span></div>
+                    <button type="button" class="revoke-btn bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded" data-email="${stu.id}">Revoke</button>`;
+                    paidStudentsList.appendChild(row);
+                });
+                paidStudentsList.querySelectorAll('.revoke-btn').forEach(btn => btn.onclick = async () => {
+                    if (!confirm(`Revoke ${btn.dataset.email}?`)) return;
+                    await deleteDoc(doc(db, "paid_students", btn.dataset.email));
+                    refreshAllAdminData();
+                });
+            } catch (e) {}
+        }
+
+        async function loadRegisteredUsers() {
+            try {
+                const [uSnap, pSnap] = await Promise.all([getDocs(collection(db, "ebook_users")), getDocs(collection(db, "paid_students"))]);
+                const paidMap = {}; pSnap.forEach(d => paidMap[d.id.toLowerCase()] = d.data());
+                const merged = {};
+                Object.values(paidMap).forEach(p => {
+                    const em = (p.email || '').toLowerCase();
+                    merged[em] = { email: em, name: p.name || 'Student', paid: true, classLevel: p.classLevel || 'bbs1' };
+                });
+                uSnap.forEach(d => {
+                    const u = d.data(), em = (u.email || d.id || '').toLowerCase();
+                    if (!em) return;
+                    if (paidMap[em]) { merged[em].paid = true; merged[em].classLevel = paidMap[em].classLevel || 'bbs1'; }
+                    else if (!merged[em]) merged[em] = { email: em, name: u.name || 'Student', paid: false, classLevel: 'bbs1' };
+                });
+                const list = Object.values(merged);
+                if (!list.length) { registeredList.innerHTML = '<div class="text-sm text-gray-400 italic">No registered users yet.</div>'; return; }
+                registeredList.innerHTML = '';
+                list.forEach(u => {
+                    const row = document.createElement('div');
+                    row.className = 'flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-50 border rounded-xl text-sm';
+                    row.innerHTML = `<div><div class="font-bold">${u.email}</div><div class="text-xs text-slate-500">${u.name} • ${u.paid ? '<span class="text-emerald-600 font-bold">PAID</span>' : '<span class="text-red-600 font-bold">UNPAID</span>'}</div></div>
+                    <div class="flex items-center gap-2">${u.paid ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-lg">✓ Activated</span>' :
+                    `<select class="unpaid-class-select border rounded-lg px-2 py-1.5 text-xs bg-white" data-email="${u.email}">
+                        <option value="bbs1">BBS 1st Year</option><option value="class10">Class 10</option><option value="class11_12">Class 11 & 12</option><option value="all">All Classes</option>
+                    </select><button type="button" class="quick-activate-btn bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg" data-email="${u.email}">⚡ Activate Rs. 250</button>`}</div>`;
+                    registeredList.appendChild(row);
+                });
+                registeredList.querySelectorAll('.quick-activate-btn').forEach(btn => btn.onclick = async () => {
+                    const email = btn.dataset.email;
+                    const sel = registeredList.querySelector(`.unpaid-class-select[data-email="${email}"]`);
+                    await setDoc(doc(db, "paid_students", email), {
+                        email, name: merged[email]?.name || 'Student', classLevel: sel.value, active: true, paidAt: serverTimestamp()
+                    }, { merge: true });
+                    refreshAllAdminData();
+                });
+            } catch (e) {}
+        }
+
+        paidStudentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const emailRaw = document.getElementById('paidEmail').value.trim().toLowerCase();
+            const nameVal = document.getElementById('paidName').value.trim();
+            const classVal = document.getElementById('paidClass').value;
+            if (!emailRaw || !classVal) return;
+            await setDoc(doc(db, "paid_students", emailRaw), {
+                email: emailRaw, name: nameVal || 'Student', classLevel: classVal, active: true, paidAt: serverTimestamp()
+            }, { merge: true });
+            paidStatusMsg.textContent = `✅ Activated ${emailRaw}`;
+            paidStatusMsg.className = 'mb-4 text-sm font-bold block text-green-600';
+            paidStudentForm.reset();
+            refreshAllAdminData();
+        });
+
+        async function refreshAllAdminData() {
+            await loadPaidStudents();
+            await refreshDashboardStats();
+            await loadRegisteredUsers();
+        }
+        window.refreshAllAdminData = refreshAllAdminData;
+        window.loadRegisteredUsers = loadRegisteredUsers;
+
+        initYears().catch(() => {});
+        initSources().catch(() => {});
+        window.refreshAllAdminData().catch(() => {});
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => { if (window.isAdminAuthenticated) initEditors(); });
+        } else {
+            if (window.isAdminAuthenticated) initEditors();
         }
     </script>
 </body>
