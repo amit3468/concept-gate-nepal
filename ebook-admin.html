@@ -212,7 +212,7 @@
             <!-- Manage Questions -->
             <div id="manageSection" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8">
                 <h2 class="text-xl font-black text-slate-900 mb-1 border-b pb-2">🛠️ Manage, Edit & Delete Questions</h2>
-                <p class="text-sm text-slate-500 mb-4">Select Class, Subject, and Year to load saved questions.</p>
+                <p class="text-sm text-slate-500 mb-4">Select Class, Subject, and Year to load saved questions. Use ↑ ↓ or "Move" box to change the order, and 📋 Copy to duplicate a question into another year/class/subject.</p>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
                     <select id="manageClass" class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white">
                         <option value="" disabled selected>-- Class --</option>
@@ -363,6 +363,39 @@
             <div id="sourcesManagerList" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
             <div class="mt-4 pt-3 border-t flex justify-end">
                 <button type="button" onclick="closeSourcesManager()" class="px-5 py-2 rounded-lg bg-slate-900 text-white font-bold text-sm">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- COPY QUESTION MODAL (NEW) -->
+    <div id="copyQuestionModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[170] p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 my-8">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-black">📋 Copy Question</h3>
+                    <p class="text-xs text-gray-500">Copy this question & answer into another class / subject / year.</p>
+                </div>
+                <button type="button" onclick="closeCopyModal()" class="text-gray-400 hover:text-red-600 text-2xl">&times;</button>
+            </div>
+            <div id="copyQuestionPreview" class="text-xs text-slate-600 mb-4 bg-slate-50 border rounded-lg p-3 max-h-24 overflow-y-auto"></div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Target Class</label>
+                    <select id="copyClass" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Target Subject</label>
+                    <select id="copySubject" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Target Year</label>
+                    <select id="copyYear" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+                </div>
+            </div>
+            <p id="copyMsg" class="hidden mt-3 text-xs font-bold rounded-lg p-2.5 text-center"></p>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" onclick="closeCopyModal()" class="px-4 py-2 rounded-lg bg-gray-200 font-bold text-sm">Cancel</button>
+                <button type="button" id="confirmCopyBtn" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">✓ Copy Question</button>
             </div>
         </div>
     </div>
@@ -788,7 +821,7 @@
     <!-- FIREBASE + APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, updateDoc, setDoc, deleteDoc, doc, getDoc, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, setDoc, deleteDoc, doc, getDoc, query, where, getDocs, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDydTDF5_DOC3BDH6YAbkcNu_NT0qmRcTc",
@@ -1098,7 +1131,8 @@
                 } else {
                     await addDoc(collection(db, "ebook_questions"), {
                         classLevel: classVal, subject: subjectVal, year: yearVal,
-                        question: questionHTML, answer: answerHTML, createdAt: serverTimestamp()
+                        question: questionHTML, answer: answerHTML,
+                        order: Date.now(), createdAt: serverTimestamp()
                     });
                     showStatus('✅ Question added successfully!', 'text-green-600');
                     window.editors.question.$.html.set('');
@@ -1113,11 +1147,121 @@
             }
         });
 
-        // Manage questions
+        // ==================== MANAGE QUESTIONS (ORDER + COPY) ====================
         const loadQuestionsBtn = document.getElementById('loadQuestionsBtn');
         const manageList = document.getElementById('manageList');
         const manageStatus = document.getElementById('manageStatus');
         window.loadedQuestionsMap = {};
+        window.loadedQuestionsArray = [];
+        window.__loadedGroup = null;
+
+        const CLASS_LABELS = { class10: 'Class 10 (SEE)', class11_12: 'Class 11 & 12', bbs1: 'BBS 1st Year' };
+
+        function showManageStatus(text, colorClass) {
+            if (!manageStatus) return;
+            manageStatus.textContent = text;
+            manageStatus.className = `mt-4 text-sm font-bold ${colorClass || 'text-green-600'}`;
+            manageStatus.style.display = 'block';
+            clearTimeout(showManageStatus._t);
+            showManageStatus._t = setTimeout(() => { manageStatus.style.display = 'none'; }, 3500);
+        }
+
+        function questionPreview(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html || '';
+            return (tmp.textContent || '').trim();
+        }
+
+        function renderManageList(items) {
+            window.loadedQuestionsArray = items || [];
+            window.loadedQuestionsMap = {};
+            manageList.innerHTML = '';
+            if (!window.loadedQuestionsArray.length) {
+                manageList.innerHTML = '<div class="text-sm text-gray-500 italic">No questions found.</div>';
+                return;
+            }
+            const total = window.loadedQuestionsArray.length;
+            window.loadedQuestionsArray.forEach((item, idx) => {
+                window.loadedQuestionsMap[item.id] = item;
+                const preview = questionPreview(item.question).slice(0, 90);
+                const row = document.createElement('div');
+                row.className = 'manage-row flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-50 border rounded-xl';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="font-black text-indigo-700 text-sm shrink-0">Q${idx + 1}.</span>
+                        <span class="q-preview text-sm text-gray-800 truncate"></span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                        <button type="button" class="move-up-btn bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-2.5 py-2 rounded-lg" data-id="${item.id}" title="Move up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                        <button type="button" class="move-down-btn bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-2.5 py-2 rounded-lg" data-id="${item.id}" title="Move down" ${idx === total - 1 ? 'disabled' : ''}>↓</button>
+                        <input type="number" min="1" max="${total}" value="${idx + 1}" class="pos-input w-14 border border-slate-300 rounded-lg px-2 py-2 text-xs text-center bg-white" data-id="${item.id}" title="Type position number">
+                        <button type="button" class="move-to-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold px-2.5 py-2 rounded-lg" data-id="${item.id}" title="Move to this position">↦ Move</button>
+                        <button type="button" class="copy-q-btn bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">📋 Copy</button>
+                        <button type="button" class="edit-q-btn bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">✏️ Edit</button>
+                        <button type="button" class="delete-q-btn bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">🗑</button>
+                    </div>`;
+                row.querySelector('.q-preview').textContent = (preview || '(Table / Image content)') + '...';
+                manageList.appendChild(row);
+            });
+
+            manageList.querySelectorAll('.move-up-btn').forEach(btn => btn.onclick = () => {
+                const i = window.loadedQuestionsArray.findIndex(q => q.id === btn.dataset.id);
+                moveQuestionTo(btn.dataset.id, i - 1);
+            });
+            manageList.querySelectorAll('.move-down-btn').forEach(btn => btn.onclick = () => {
+                const i = window.loadedQuestionsArray.findIndex(q => q.id === btn.dataset.id);
+                moveQuestionTo(btn.dataset.id, i + 1);
+            });
+            manageList.querySelectorAll('.move-to-btn').forEach(btn => btn.onclick = () => {
+                const input = btn.closest('.manage-row')?.querySelector('.pos-input');
+                const target = parseInt(input?.value, 10);
+                if (!target || target < 1) return showManageStatus('❌ Enter a valid position number.', 'text-red-600');
+                moveQuestionTo(btn.dataset.id, target - 1);
+            });
+            manageList.querySelectorAll('.copy-q-btn').forEach(btn => btn.onclick = () => window.openCopyModal(btn.dataset.id));
+            manageList.querySelectorAll('.edit-q-btn').forEach(btn => btn.onclick = () => window.enterEditMode(btn.dataset.id, window.loadedQuestionsMap[btn.dataset.id]));
+            manageList.querySelectorAll('.delete-q-btn').forEach(btn => btn.onclick = async () => {
+                if (!confirm('Delete permanently?')) return;
+                try {
+                    await deleteDoc(doc(db, "ebook_questions", btn.dataset.id));
+                    window.loadedQuestionsArray = window.loadedQuestionsArray.filter(q => q.id !== btn.dataset.id);
+                    renderManageList(window.loadedQuestionsArray);
+                    showManageStatus('🗑 Question deleted.', 'text-red-600');
+                    refreshDashboardStats();
+                } catch (err) {
+                    showManageStatus('❌ ' + err.message, 'text-red-600');
+                }
+            });
+        }
+
+        async function persistQuestionOrder(arr) {
+            for (let i = 0; i < arr.length; i += 400) {
+                const batch = writeBatch(db);
+                arr.slice(i, i + 400).forEach((it, j) => {
+                    batch.update(doc(db, "ebook_questions", it.id), { order: i + j });
+                });
+                await batch.commit();
+            }
+            arr.forEach((it, idx) => { it.order = idx; });
+        }
+
+        async function moveQuestionTo(id, newIndex) {
+            const arr = window.loadedQuestionsArray || [];
+            const cur = arr.findIndex(q => q.id === id);
+            if (cur < 0) return;
+            const total = arr.length;
+            newIndex = Math.max(0, Math.min(total - 1, Number.isFinite(newIndex) ? newIndex : cur));
+            if (newIndex === cur) return;
+            const [item] = arr.splice(cur, 1);
+            arr.splice(newIndex, 0, item);
+            renderManageList(arr);
+            try {
+                await persistQuestionOrder(arr);
+                showManageStatus(`✅ Moved to position ${newIndex + 1}.`, 'text-emerald-600');
+            } catch (err) {
+                showManageStatus('⚠️ UI मा मात्र मिल्यो, DB मा सेभ भएन: ' + err.message, 'text-amber-700');
+            }
+        }
 
         loadQuestionsBtn.addEventListener('click', async () => {
             const s = document.getElementById('manageSubject').value;
@@ -1126,31 +1270,143 @@
             manageList.innerHTML = '<div class="text-sm text-gray-500">Loading...</div>';
             try {
                 const snap = await getDocs(query(collection(db, "ebook_questions"), where("subject", "==", s), where("year", "==", y)));
-                if (snap.empty) { manageList.innerHTML = '<div class="text-sm text-gray-500 italic">No questions found.</div>'; return; }
-                const items = []; snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-                items.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-                window.loadedQuestionsMap = {}; manageList.innerHTML = '';
-                items.forEach((item, idx) => {
-                    window.loadedQuestionsMap[item.id] = item;
-                    const temp = document.createElement('div'); temp.innerHTML = item.question || '';
-                    const preview = (temp.textContent || '').trim().slice(0, 110);
-                    const row = document.createElement('div');
-                    row.className = 'manage-row flex items-center justify-between gap-4 p-4 bg-slate-50 border rounded-xl';
-                    row.innerHTML = `<div class="text-sm text-gray-800 flex-1 min-w-0"><span class="font-bold text-indigo-700 mr-2">Q${idx + 1}.</span><span>${preview || '(Table/Image)'}...</span></div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" class="edit-q-btn bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">✏️ Edit</button>
-                        <button type="button" class="delete-q-btn bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg" data-id="${item.id}">🗑 Delete</button>
-                    </div>`;
-                    manageList.appendChild(row);
+                if (snap.empty) {
+                    window.loadedQuestionsArray = [];
+                    window.loadedQuestionsMap = {};
+                    window.__loadedGroup = { subject: s, year: y };
+                    manageList.innerHTML = '<div class="text-sm text-gray-500 italic">No questions found.</div>';
+                    return;
+                }
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => {
+                    const ao = typeof a.order === 'number' ? a.order : -Infinity;
+                    const bo = typeof b.order === 'number' ? b.order : -Infinity;
+                    if (ao !== bo) return ao - bo;
+                    return (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
                 });
-                manageList.querySelectorAll('.edit-q-btn').forEach(btn => btn.onclick = () => window.enterEditMode(btn.dataset.id, window.loadedQuestionsMap[btn.dataset.id]));
-                manageList.querySelectorAll('.delete-q-btn').forEach(btn => btn.onclick = async () => {
-                    if (!confirm('Delete permanently?')) return;
-                    await deleteDoc(doc(db, "ebook_questions", btn.dataset.id));
-                    btn.closest('.manage-row')?.remove();
-                    refreshDashboardStats();
+                window.__loadedGroup = { subject: s, year: y };
+                renderManageList(items);
+            } catch (err) {
+                manageList.innerHTML = `<div class="text-sm text-red-600">Error: ${err.message}</div>`;
+            }
+        });
+
+        // ==================== COPY QUESTION MODAL ====================
+        let copySourceItem = null;
+
+        function populateCopySubjects(classVal, preselect) {
+            const sel = document.getElementById('copySubject');
+            sel.innerHTML = '';
+            (classSubjects[classVal] || []).forEach(sub => {
+                const o = document.createElement('option');
+                o.value = sub.id;
+                o.textContent = sub.name;
+                sel.appendChild(o);
+            });
+            if (preselect && Array.from(sel.options).some(o => o.value === preselect)) sel.value = preselect;
+        }
+
+        function showCopyMsg(text, cls) {
+            const msg = document.getElementById('copyMsg');
+            if (!msg) return;
+            msg.textContent = text;
+            msg.className = `mt-3 text-xs font-bold rounded-lg p-2.5 text-center ${cls || ''}`;
+            msg.style.display = 'block';
+        }
+
+        window.openCopyModal = function (id) {
+            const item = (window.loadedQuestionsMap || {})[id];
+            if (!item) return;
+            copySourceItem = item;
+
+            const previewEl = document.getElementById('copyQuestionPreview');
+            previewEl.textContent = (questionPreview(item.question).slice(0, 220)) || '(Table / Image content)';
+
+            const copyClass = document.getElementById('copyClass');
+            copyClass.innerHTML = '';
+            Object.keys(classSubjects).forEach(cls => {
+                const o = document.createElement('option');
+                o.value = cls;
+                o.textContent = CLASS_LABELS[cls] || cls;
+                copyClass.appendChild(o);
+            });
+            const currentClass = item.classLevel || findClassBySubject(item.subject) || Object.keys(classSubjects)[0];
+            copyClass.value = currentClass;
+            populateCopySubjects(currentClass, item.subject);
+
+            const copyYear = document.getElementById('copyYear');
+            copyYear.innerHTML = '';
+            const yearsForModal = yearList.length ? yearList : [{ value: String(item.year || ''), label: String(item.year || '') }];
+            yearsForModal.forEach(y => {
+                const o = document.createElement('option');
+                o.value = y.value;
+                o.textContent = y.label || y.value;
+                copyYear.appendChild(o);
+            });
+            if (item.year) {
+                const yv = String(item.year);
+                if (!Array.from(copyYear.options).some(o => o.value === yv)) {
+                    const o = document.createElement('option');
+                    o.value = yv; o.textContent = yv;
+                    copyYear.appendChild(o);
+                }
+                copyYear.value = yv;
+            }
+
+            const msg = document.getElementById('copyMsg');
+            msg.textContent = '';
+            msg.style.display = 'none';
+
+            const modal = document.getElementById('copyQuestionModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeCopyModal = function () {
+            const modal = document.getElementById('copyQuestionModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('copyClass').addEventListener('change', (e) => {
+            populateCopySubjects(e.target.value, '');
+        });
+
+        document.getElementById('confirmCopyBtn').addEventListener('click', async () => {
+            if (!copySourceItem) return;
+            const cls = document.getElementById('copyClass').value;
+            const sub = document.getElementById('copySubject').value;
+            const yr = document.getElementById('copyYear').value;
+            const btn = document.getElementById('confirmCopyBtn');
+            if (!cls || !sub || !yr) return showCopyMsg('❌ Select class, subject and year.', 'text-red-700 bg-red-50 border border-red-200');
+
+            btn.disabled = true;
+            const oldLabel = btn.textContent;
+            btn.textContent = '⏳ Copying...';
+            try {
+                await addDoc(collection(db, "ebook_questions"), {
+                    classLevel: cls,
+                    subject: sub,
+                    year: yr,
+                    question: copySourceItem.question || '',
+                    answer: copySourceItem.answer || '',
+                    order: Date.now(),
+                    createdAt: serverTimestamp(),
+                    copiedFrom: copySourceItem.id || ''
                 });
-            } catch (err) { manageList.innerHTML = `<div class="text-sm text-red-600">Error: ${err.message}</div>`; }
+                showCopyMsg('✅ Question copied successfully!', 'text-green-700 bg-green-50 border border-green-200');
+
+                if (window.__loadedGroup && window.__loadedGroup.subject === sub && window.__loadedGroup.year === yr) {
+                    loadQuestionsBtn.click();
+                }
+                refreshDashboardStats();
+            } catch (err) {
+                showCopyMsg('❌ ' + err.message, 'text-red-700 bg-red-50 border border-red-200');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oldLabel;
+            }
         });
 
         // ==================== STUDENTS ====================
